@@ -2,7 +2,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
   RECENTLY_VIEWED_CHANGE_EVENT,
+  RECENTLY_VIEWED_COOKIE_NAME,
   RECENTLY_VIEWED_STORAGE_KEY,
+  recentlyViewedCookieDomain,
+  syncRecentlyViewedCookie,
   addRecentlyViewed,
   clearRecentlyViewed,
   getRecentlyViewed,
@@ -23,6 +26,7 @@ function makeItem(overrides: Partial<Omit<RecentlyViewedItem, 'viewedAt'>> = {})
 describe('recentlyViewed', () => {
   beforeEach(() => {
     window.localStorage.clear();
+    document.cookie = `${RECENTLY_VIEWED_COOKIE_NAME}=; path=/; max-age=0`;
   });
 
   afterEach(() => {
@@ -118,5 +122,57 @@ describe('recentlyViewed', () => {
     window.localStorage.setItem(RECENTLY_VIEWED_STORAGE_KEY, JSON.stringify({ not: 'an array' }));
 
     expect(getRecentlyViewed()).toEqual([]);
+  });
+
+  describe('cross-subdomain cookie mirror (store.front#37)', () => {
+    function cookieValue(): string | undefined {
+      return document.cookie
+        .split('; ')
+        .find((part) => part.startsWith(`${RECENTLY_VIEWED_COOKIE_NAME}=`))
+        ?.slice(RECENTLY_VIEWED_COOKIE_NAME.length + 1);
+    }
+
+    it('mirrors product ids (most recent first) into a cookie on add', () => {
+      addRecentlyViewed(makeItem({ id: 7 }));
+      addRecentlyViewed(makeItem({ id: 3 }));
+
+      expect(cookieValue()).toBe('3.7');
+    });
+
+    it('removes the cookie on clear', () => {
+      addRecentlyViewed(makeItem({ id: 7 }));
+      clearRecentlyViewed();
+
+      expect(cookieValue()).toBeUndefined();
+    });
+
+    it('drops non-integer ids rather than writing them into the cookie', () => {
+      window.localStorage.setItem(
+        RECENTLY_VIEWED_STORAGE_KEY,
+        JSON.stringify([{ id: 'x;y' }, { id: 5 }, { id: 2.5 }]),
+      );
+
+      syncRecentlyViewedCookie();
+
+      expect(cookieValue()).toBe('5');
+    });
+
+    it('syncs existing localStorage history into the cookie (history recorded before the mirror existed)', () => {
+      window.localStorage.setItem(
+        RECENTLY_VIEWED_STORAGE_KEY,
+        JSON.stringify([makeItem({ id: 9 }), makeItem({ id: 4 })]),
+      );
+
+      syncRecentlyViewedCookie();
+
+      expect(cookieValue()).toBe('9.4');
+    });
+
+    it('scopes the cookie to .posselect.com only on posselect hosts', () => {
+      expect(recentlyViewedCookieDomain('product.posselect.com')).toBe('.posselect.com');
+      expect(recentlyViewedCookieDomain('posselect.com')).toBe('.posselect.com');
+      expect(recentlyViewedCookieDomain('localhost')).toBeUndefined();
+      expect(recentlyViewedCookieDomain('evilposselect.com')).toBeUndefined();
+    });
   });
 });
