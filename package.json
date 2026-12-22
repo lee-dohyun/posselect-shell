@@ -2,7 +2,7 @@
   "name": "posselect-shell",
   "version": "1.0.0",
   "private": true,
-  "description": "posselect \uacf5\ud1b5 \uc0ac\uc774\ud2b8 \uc178(Header/Footer) \u2014 customer.front/home.front/product.front\uac00 <script> \ud0dc\uadf8\ub85c \ub85c\ub4dc\ud574 \uc4f0\ub294 \ub3c5\ub9bd \ubc30\ud3ec \ub7f0\ud0c0\uc784 \ub9c8\uc774\ud06c\ub85c\ud504\ub860\ud2b8\uc5d4\ub4dc. @posselect/ui(\ub514\uc790\uc778 \uc2dc\uc2a4\ud15c)\ub97c \uc870\ud569\ud574 \ub77c\uc6b0\ud305/\ub370\uc774\ud130 \ud398\uce6d \uc9c0\uc2dd\uc744 \ub2f4\ub294\ub2e4.",
+  "description": "posselect 공통 사이트 셸(Header/Footer) — customer.front/home.front/product.front가 <script> 태그로 로드해 쓰는 독립 배포 런타임 마이크로프론트엔드. @posselect/ui(디자인 시스템)를 조합해 라우팅/데이터 페칭 지식을 담는다.",
   "type": "module",
   "scripts": {
     "build": "vite build --config vite.header.config.ts && vite build --config vite.footer.config.ts",
@@ -14,7 +14,7 @@
     "test:coverage": "vitest run --project unit --coverage"
   },
   "dependencies": {
-    "@posselect/ui": "github:lee-dohyun/posselect-ui#main",
+    "@posselect/ui": "github:lee-dohyun/posselect-ui#v0.2.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
   },
