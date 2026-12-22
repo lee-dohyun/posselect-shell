@@ -19,6 +19,7 @@ import {
   settleWithin,
   type NotificationItem,
 } from '../lib/notifications';
+import { useModalFocus } from '../lib/useModalFocus';
 
 interface HeaderCategory {
   id: number;
@@ -85,6 +86,9 @@ export function Header({ searchHref, categoriesApiBase, authApiBase, cartApiBase
   const [notifications, setNotifications] = useState<NotificationItem[] | null>(null);
   const [notifyPanelOpen, setNotifyPanelOpen] = useState(false);
   const loggedIn = checked && Boolean(user);
+  const categoryPanelRef = useModalFocus(categoryMenuOpen, () => setCategoryMenuOpen(false));
+  const recentPanelRef = useModalFocus(recentPanelOpen, () => setRecentPanelOpen(false));
+  const notifyPanelRef = useModalFocus(notifyPanelOpen, () => setNotifyPanelOpen(false));
 
   useEffect(() => {
     // 같은 탭에서 상품 상세 페이지가 방금 기록한 항목(커스텀 이벤트)과, 다른 탭에서의 변경
@@ -240,7 +244,7 @@ export function Header({ searchHref, categoriesApiBase, authApiBase, cartApiBase
           {recentPanelOpen && (
             <>
               <div className="site-header-recent-overlay" onClick={() => setRecentPanelOpen(false)} />
-              <div className="site-header-recent-panel" role="dialog" aria-label="최근 본 상품">
+              <div ref={recentPanelRef} tabIndex={-1} className="site-header-recent-panel" role="dialog" aria-modal="true" aria-label="최근 본 상품">
                 <div className="site-header-recent-panel-head">
                   <span>최근 본 상품</span>
                   {recentlyViewed.length > 0 && (
@@ -302,7 +306,7 @@ export function Header({ searchHref, categoriesApiBase, authApiBase, cartApiBase
 
         <div className="site-header-search">
           <form className="site-header-search-box" onSubmit={handleSearch}>
-            <input name="q" placeholder="상품, 브랜드 검색" />
+            <input name="q" aria-label="상품 검색" placeholder="상품, 브랜드 검색" />
             <button type="submit" aria-label="검색">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
                 <circle cx="11" cy="11" r="7"></circle>
@@ -324,7 +328,6 @@ export function Header({ searchHref, categoriesApiBase, authApiBase, cartApiBase
             <button
               type="button"
               className="site-header-action"
-              aria-label={unreadCount > 0 ? `알림, 안 읽은 알림 ${unreadCount}개` : '알림'}
               aria-expanded={notifyPanelOpen}
               onClick={toggleNotifyPanel}
             >
@@ -333,12 +336,18 @@ export function Header({ searchHref, categoriesApiBase, authApiBase, cartApiBase
                 <path d="M13.7 21a2 2 0 0 1-3.4 0"></path>
               </svg>
               <span className="label">알림</span>
-              {unreadCount > 0 && <span className="site-header-action-badge">{badgeLabel(unreadCount)}</span>}
+              {unreadCount > 0 && (
+                <>
+                  <span className="sr-only">안 읽은 알림</span>
+                  <span className="site-header-action-badge">{badgeLabel(unreadCount)}</span>
+                  <span className="sr-only">개</span>
+                </>
+              )}
             </button>
             {notifyPanelOpen && (
               <>
                 <div className="site-header-recent-overlay" onClick={() => setNotifyPanelOpen(false)} />
-                <div className="site-header-notify-panel" role="dialog" aria-label="알림">
+                <div ref={notifyPanelRef} tabIndex={-1} className="site-header-notify-panel" role="dialog" aria-modal="true" aria-label="알림">
                   <div className="site-header-recent-panel-head">
                     <span>알림</span>
                     {unreadCount > 0 && (
@@ -358,7 +367,7 @@ export function Header({ searchHref, categoriesApiBase, authApiBase, cartApiBase
                         const content = (
                           <>
                             <span className="site-header-notify-title">
-                              {!item.read && <span className="site-header-notify-dot" aria-label="안 읽음" />}
+                              {!item.read && <span className="site-header-notify-dot" role="img" aria-label="안 읽음" />}
                               {item.title}
                             </span>
                             {item.body && <span className="site-header-notify-body">{item.body}</span>}
@@ -392,14 +401,20 @@ export function Header({ searchHref, categoriesApiBase, authApiBase, cartApiBase
             </svg>
             <span className="label">마이페이지</span>
           </a>
-          <a className="site-header-action" href="https://product.posselect.com/cart" aria-label="장바구니">
+          <a className="site-header-action" href="https://product.posselect.com/cart">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
               <circle cx="9" cy="21" r="1"></circle>
               <circle cx="20" cy="21" r="1"></circle>
               <path d="M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6"></path>
             </svg>
             <span className="label">장바구니</span>
-            {cartCount > 0 && <span className="site-header-action-badge">{cartCount}</span>}
+            {cartCount > 0 && (
+              <>
+                <span className="sr-only">담은 수량</span>
+                <span className="site-header-action-badge">{cartCount}</span>
+                <span className="sr-only">개</span>
+              </>
+            )}
           </a>
         </div>
       </div>
@@ -418,7 +433,7 @@ export function Header({ searchHref, categoriesApiBase, authApiBase, cartApiBase
       {categoryMenuOpen && (
         <>
           <div className="site-header-category-overlay" onClick={() => setCategoryMenuOpen(false)} />
-          <div className="site-header-category-panel" role="dialog" aria-label="전체 카테고리">
+          <div ref={categoryPanelRef} tabIndex={-1} className="site-header-category-panel" role="dialog" aria-modal="true" aria-label="전체 카테고리">
             <div className="site-header-category-panel-head">
               <span>전체 카테고리</span>
               <button type="button" aria-label="닫기" onClick={() => setCategoryMenuOpen(false)}>
