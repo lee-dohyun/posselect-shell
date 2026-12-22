@@ -35,10 +35,12 @@ interface HeaderProps {
   cartApiBase: string;
 }
 
-// 로고는 어느 호스트 앱(customer/product/admin/home.front)에 박혀있든 항상 홈으로 보내야 하므로
-// 호스트가 넘기는 속성이 아니라 상수로 고정한다 — 예전엔 product.front/home.front가 각자
-// home-href="/"를 넘겨서 로고를 누르면 자기 자신의 루트로만 갔었다(의도와 다른 동작).
-const HOME_URL = 'https://home.posselect.com';
+// 로고는 어느 호스트 앱(customer/product/admin/store.front)에 박혀있든 항상 쇼핑몰 대표 호스트로
+// 보내야 하므로 호스트가 넘기는 속성이 아니라 상수로 고정한다 — 예전엔 product.front/store.front가
+// 각자 home-href="/"를 넘겨서 로고를 누르면 자기 자신의 루트로만 갔었다(의도와 다른 동작).
+// gateway#369에서 대표 호스트가 www.posselect.com으로 확정됨에 따라 비대표 호스트(home.posselect.com)
+// 301 리다이렉트(RTT +1)를 제거하기 위해 www.posselect.com을 직접 가리킨다(posselect-shell#164).
+const HOME_URL = 'https://www.posselect.com';
 
 // cdn 버킷(프로덕션 브랜드 자산)의 파일을 image.posselect.com/cdn/<key> 짧은 경로로 참조한다 —
 // cdn-alias nginx(minio 네임스페이스)가 이 경로를 실제 imgproxy 서명 URL로 302 리다이렉트해준다
@@ -57,9 +59,15 @@ interface Cart {
 }
 
 /**
- * 독립 배포 런타임 셸의 Header 위젯. 호스트 앱(customer.front/home.front/product.front)의
- * 서버 컴포넌트가 아니라 이 컴포넌트 자신이 카테고리/로그인/장바구니를 전부 절대 URL로 직접
- * fetch한다 — 빌드 타임 결합이 전혀 없어야 스크립트 태그 하나로 완결되는 배포가 된다.
+ * 독립 배포 런타임 셸의 Header 위젯.
+ *
+ * 호스트 앱(customer.front/store.front/product.front)의 서버 컴포넌트가 아니라
+ * 이 컴포넌트 자신이 카테고리/로그인/장바구니를 전부 절대 URL로 직접 fetch한다 —
+ * 빌드 타임 결합이 전혀 없어야 스크립트 태그 하나로 완결되는 배포가 된다.
+ *
+ * @author leedohyun
+ * @since 2026-12-22
+ * @see {@link https://github.com/lee-dohyun/posselect-shell/issues/164}
  */
 export function Header({ searchHref, categoriesApiBase, authApiBase, cartApiBase }: HeaderProps) {
   const [categories, setCategories] = useState<HeaderCategory[]>([]);
