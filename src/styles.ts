@@ -11,6 +11,12 @@ export const SHELL_CSS = `
 :host { all: initial; display: block; font-family: var(--font-body); color: var(--color-text); }
 *, *::before, *::after { box-sizing: border-box; }
 a { text-decoration: none; }
+/* 화면에는 안 보이고 스크린리더만 읽는 글자. display:none 은 이름 계산에서도 빠진다(gateway#421). */
+.sr-only {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+}
+[role='dialog']:focus { outline: none; }
 
 .site-header { border-bottom: 1px solid var(--color-divider); background: var(--color-bg); }
 
@@ -45,7 +51,7 @@ a { text-decoration: none; }
   border: none; background: none; cursor: pointer; color: var(--color-neutral-700); font: inherit; font-size: 12px;
 }
 .site-header-recent-panel-head button:hover { color: var(--color-accent); }
-.site-header-recent-empty { padding: var(--space-6) var(--space-4); text-align: center; color: var(--color-neutral-400); font-size: 13px; }
+.site-header-recent-empty { padding: var(--space-6) var(--space-4); text-align: center; color: var(--color-neutral-700); font-size: 13px; }
 .site-header-recent-list { list-style: none; margin: 0; padding: var(--space-2) 0; }
 .site-header-recent-list a {
   display: flex; align-items: center; gap: var(--space-3); padding: var(--space-2) var(--space-4); color: var(--color-text);
@@ -90,6 +96,7 @@ a { text-decoration: none; }
   background: transparent; color: var(--color-text); font-family: inherit;
 }
 .site-header-search-box input:focus-visible { outline: none; }
+.site-header-search-box:has(input:focus-visible) { outline: 2px solid var(--color-accent); outline-offset: 2px; }
 .site-header-search-box button {
   border: none; height: 100%; width: 48px; flex-shrink: 0; cursor: pointer;
   background: var(--color-accent); color: var(--color-bg);
@@ -144,7 +151,7 @@ a { text-decoration: none; }
   width: 6px; height: 6px; flex-shrink: 0; border-radius: 50%; background: var(--color-accent);
 }
 .site-header-notify-body { font-size: 12.5px; color: var(--color-neutral-700); overflow-wrap: anywhere; }
-.site-header-notify-time { font-size: 11px; color: var(--color-neutral-400); }
+.site-header-notify-time { font-size: 11px; color: var(--color-neutral-700); }
 
 .site-header-categories {
   display: flex; align-items: center; gap: var(--space-6);
@@ -183,7 +190,7 @@ a { text-decoration: none; }
 }
 .site-header-category-panel-list { list-style: none; margin: 0; padding: var(--space-2) 0; }
 .site-header-category-panel-list li.empty {
-  padding: var(--space-4) var(--space-5); color: var(--color-neutral-400); font-size: 13px;
+  padding: var(--space-4) var(--space-5); color: var(--color-neutral-700); font-size: 13px;
 }
 .site-header-category-panel-list a {
   display: flex; align-items: center; justify-content: space-between;
@@ -193,14 +200,17 @@ a { text-decoration: none; }
 .site-header-category-panel-children { list-style: none; margin: 0; padding: 0 0 var(--space-2); }
 .site-header-category-panel-children a {
   padding: var(--space-2) var(--space-5) var(--space-2) calc(var(--space-5) + var(--space-4));
-  color: var(--color-neutral-600); font-size: 13px;
+  color: var(--color-neutral-700); font-size: 13px;
 }
 .site-header-category-panel-children a:hover { background: var(--color-neutral-100); color: var(--color-accent); }
 
 @media (max-width: 768px) {
   .site-header-utility { gap: var(--space-4); padding: var(--space-2) var(--space-4); font-size: 11px; }
   .site-header-main { padding: var(--space-3) var(--space-4); gap: var(--space-3); }
-  .site-header-action span.label { display: none; }
+  /* 아이콘만 남기되 글자는 스크린리더 이름으로 남긴다. */
+  .site-header-action span.label {
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+  }
   .site-header-action { width: 40px; }
   /* 패널을 버튼이 아니라 헤더 줄 전체에 맞춘다 — 버튼 기준 320px 은 375px 화면에서 왼쪽으로 넘친다. */
   .site-header-main { position: relative; }
@@ -260,7 +270,7 @@ a { text-decoration: none; }
 .site-footer-social { display: flex; gap: var(--space-2); }
 .site-footer-social .icon-btn {
   display: flex; align-items: center; justify-content: center; width: 26px; height: 26px;
-  border-radius: 50%; border: 1px solid var(--color-divider); color: var(--color-neutral-400); cursor: default;
+  border-radius: 50%; border: 1px solid var(--color-divider); color: var(--color-neutral-700); cursor: default;
 }
 .site-footer-payments { display: flex; gap: var(--space-2); flex-wrap: wrap; }
 .site-footer .tag {
@@ -274,7 +284,7 @@ a { text-decoration: none; }
 .site-footer-app .badge {
   display: inline-flex; align-items: center; gap: 6px; font-size: 11px; cursor: default;
   padding: 6px 12px; border-radius: var(--radius-sm); border: 1px solid var(--color-divider);
-  color: var(--color-neutral-400);
+  color: var(--color-neutral-700);
 }
 
 @media (max-width: 768px) {
