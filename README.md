@@ -71,7 +71,7 @@ URL 경로에 메이저 버전을 박는다: `/v1/header.js`. `v1` 안에서의 
 경로 대신 자기 origin을 그대로 넘겨도 되고, 기본값을 그대로 둬도 크로스 도메인으로 정상 동작한다
 (CORS는 auth.api/product-api 양쪽에 `https://*.posselect.com` 허용 완료).
 
-**로고(좌상단)는 항상 `https://home.posselect.com`으로 이동한다 (2026-08-05, 속성 아님, 하드코딩).**
+**로고(좌상단)는 항상 `https://www.posselect.com`으로 이동한다 (2026-08-05 속성 고정, 2026-12-22 대표 호스트 전환).**
 예전엔 `home-href` attribute로 호스트가 이 목적지를 바꿀 수 있었는데, 그 결과 `product.front`/
 `home.front`가 각자 `home-href="/"`를 넘겨서 로고를 눌러도 자기 자신의 루트로만 가는(의도와 다른)
 동작이 실제로 있었다. 로고 클릭 목적지가 호스트마다 달라지는 걸 원천 차단하기 위해
@@ -186,7 +186,7 @@ npm run build   # dist/v1/header.js, dist/v1/footer.js
 docker run --rm --userns=keep-id -v "$PWD":/out:z --entrypoint chromium-browser zenika/alpine-chrome \
   --headless --disable-gpu --no-sandbox --hide-scrollbars \
   --window-size=375,812 --virtual-time-budget=12000 \
-  --screenshot=/out/shot.png https://home.posselect.com/
+  --screenshot=/out/shot.png https://www.posselect.com/
 ``` — 위 "반응형(Responsive)
 구현은 필수" 섹션 참고. 이 저장소는 단일 진입점이라 여기서 놓친 반응형 버그는 전 프론트로
 동시에 퍼진다.

@@ -15,7 +15,7 @@ export const HeaderStory: StoryObj<typeof Header> = {
   name: 'Header',
   render: () => (
     <Header
-      searchHref="https://home.posselect.com/search"
+      searchHref="https://www.posselect.com/search"
       categoriesApiBase="https://product.posselect.com"
       authApiBase="https://customer.posselect.com"
       cartApiBase="https://product.posselect.com"
