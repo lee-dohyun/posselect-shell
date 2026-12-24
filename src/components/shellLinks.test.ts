@@ -56,11 +56,12 @@ describe('공통 셸 대표 호스트(www.posselect.com) 링크 계약', () => {
   describe('Footer', () => {
     const renderFooterLinks = () => extractLinks(renderToStaticMarkup(React.createElement(Footer)));
 
-    it('쇼핑몰 안내·정책·회사 링크 11건이 모두 대표 호스트(https://www.posselect.com)를 가리킨다', () => {
+    it('쇼핑몰 안내·정책·회사 링크 12건이 모두 대표 호스트(https://www.posselect.com)를 가리킨다', () => {
       const links = renderFooterLinks();
       const expectedStoreLinks: [string, string][] = [
         ['공지사항', `${CANONICAL_STORE_ORIGIN}/notices`],
         ['자주 묻는 질문', `${CANONICAL_STORE_ORIGIN}/faq`],
+        ['사용 설명서', `${CANONICAL_STORE_ORIGIN}/guide`],
         ['이용약관', `${CANONICAL_STORE_ORIGIN}/terms`],
         ['개인정보처리방침', `${CANONICAL_STORE_ORIGIN}/privacy`],
         ['배송/교환/반품 안내', `${CANONICAL_STORE_ORIGIN}/shipping`],

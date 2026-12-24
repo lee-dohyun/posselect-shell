@@ -42,6 +42,7 @@ export function Footer() {
               <a href="https://customer.posselect.com/mypage">1:1 문의</a>
               <a href={`${HOME_URL}/notices`}>공지사항</a>
               <a href={`${HOME_URL}/faq`}>자주 묻는 질문</a>
+              <a href={`${HOME_URL}/guide`}>사용 설명서</a>
             </div>
           </div>
           <div>
