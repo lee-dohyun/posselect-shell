@@ -19,6 +19,9 @@ declare global {
         get: typeof getRecentlyViewed;
         clear: typeof clearRecentlyViewed;
       };
+      cart?: {
+        refresh: () => Promise<void> | void;
+      };
     };
   }
 }

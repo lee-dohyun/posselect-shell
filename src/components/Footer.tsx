@@ -10,10 +10,12 @@ const HOME_URL = 'https://www.posselect.com';
  *
  * 모든 쇼핑몰 내부 안내 링크는 대표 호스트(`www.posselect.com`)를 직접 가리켜
  * 클릭 시 301 리다이렉트 없이 즉시 목적 페이지로 이동하도록 보장한다.
+ * 아직 개설되지 않은 외부 앱/SNS 채널은 404 이동을 막기 위해 비활성 `span[aria-disabled="true"]`로 표시한다.
  *
  * @author leedohyun
- * @since 2026-12-22
+ * @since 2026-12-25
  * @see {@link https://github.com/lee-dohyun/posselect-shell/issues/164}
+ * @see {@link https://github.com/lee-dohyun/posselect-shell/issues/180}
  */
 export function Footer() {
   const year = new Date().getFullYear();
@@ -39,7 +41,7 @@ export function Footer() {
             <div className="site-footer-cs-phone">1588-0000</div>
             <div className="site-footer-cs-hours">평일 09:00–18:00 (주말·공휴일 휴무)</div>
             <div className="site-footer-links-group" style={{ marginTop: 14 }}>
-              <a href="https://customer.posselect.com/mypage">1:1 문의</a>
+              <a href="https://customer.posselect.com/inquiries">1:1 문의</a>
               <a href={`${HOME_URL}/notices`}>공지사항</a>
               <a href={`${HOME_URL}/faq`}>자주 묻는 질문</a>
               <a href={`${HOME_URL}/guide`}>사용 설명서</a>
@@ -71,27 +73,27 @@ export function Footer() {
 
       <div className="site-footer-bottom">
         <div className="site-footer-copyright">© {year} PosSelect Corp. All rights reserved.</div>
-        {/* 앱 다운로드: 실제 앱이 없어 클릭해도 아무 데도 안 가는 비활성 표시만 유지한다
-            (진짜 링크로 두면 404로 튕겨나가므로 span + aria-disabled로 "미구현" 상태를 명시). */}
+        {/* 미개설 SNS/앱 채널: 실제 페이지가 없어 클릭 시 404 로 이동하는 것을 막고
+            span + aria-disabled 로 "준비 중" 상태를 명시한다(posselect-shell#180). */}
         <div className="site-footer-social">
-          <a href="https://instagram.com/posselect" className="icon-btn" target="_blank" rel="noopener noreferrer" title="Instagram">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
+          <span className="icon-btn" aria-disabled="true" title="Instagram (준비 중)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
               <rect x="2" y="2" width="20" height="20" rx="5"></rect>
               <circle cx="12" cy="12" r="4.2"></circle>
               <circle cx="17.4" cy="6.6" r="1"></circle>
             </svg>
-          </a>
-          <a href="https://facebook.com/posselect" className="icon-btn" target="_blank" rel="noopener noreferrer" title="Facebook">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
+          </span>
+          <span className="icon-btn" aria-disabled="true" title="Facebook (준비 중)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
               <path d="M14 9V6a2 2 0 0 1 2-2h2V1h-3a5 5 0 0 0-5 5v3H7v3h3v10h4V12h3l1-3h-4z"></path>
             </svg>
-          </a>
-          <a href="https://youtube.com/@posselect" className="icon-btn" target="_blank" rel="noopener noreferrer" title="YouTube">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
+          </span>
+          <span className="icon-btn" aria-disabled="true" title="YouTube (준비 중)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
               <rect x="2" y="4" width="20" height="16" rx="3"></rect>
               <polygon points="10 9 15 12 10 15" fill="currentColor" stroke="none"></polygon>
             </svg>
-          </a>
+          </span>
         </div>
         <div className="site-footer-payments">
           <span className="tag">VISA</span>
@@ -103,12 +105,12 @@ export function Footer() {
       </div>
 
       <div className="site-footer-app">
-        <a href="https://apps.apple.com/app/posselect" className="badge" target="_blank" rel="noopener noreferrer">
+        <span className="badge" aria-disabled="true" title="앱 출시 준비 중">
           App Store
-        </a>
-        <a href="https://play.google.com/store/apps/details?id=com.posselect" className="badge" target="_blank" rel="noopener noreferrer">
+        </span>
+        <span className="badge" aria-disabled="true" title="앱 출시 준비 중">
           Google Play
-        </a>
+        </span>
       </div>
     </footer>
   );

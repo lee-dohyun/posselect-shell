@@ -6,6 +6,9 @@ import {
   RECENTLY_VIEWED_STORAGE_KEY,
   recentlyViewedCookieDomain,
   syncRecentlyViewedCookie,
+  parseRecentlyViewedCookie,
+  clearRecentlyViewedCookie,
+  hydrateRecentlyViewedByIds,
   addRecentlyViewed,
   clearRecentlyViewed,
   getRecentlyViewed,
@@ -173,6 +176,60 @@ describe('recentlyViewed', () => {
       expect(recentlyViewedCookieDomain('posselect.com')).toBe('.posselect.com');
       expect(recentlyViewedCookieDomain('localhost')).toBeUndefined();
       expect(recentlyViewedCookieDomain('evilposselect.com')).toBeUndefined();
+    });
+
+    it('parses valid deduplicated positive integer IDs from posselect_rv cookie', () => {
+      expect(parseRecentlyViewedCookie(`foo=bar; ${RECENTLY_VIEWED_COOKIE_NAME}=7.3.7.abc.0.-1.12`)).toEqual([7, 3, 12]);
+      expect(parseRecentlyViewedCookie('')).toEqual([]);
+    });
+
+    it('clears the cookie via clearRecentlyViewedCookie', () => {
+      document.cookie = `${RECENTLY_VIEWED_COOKIE_NAME}=11.22; path=/; max-age=3600`;
+      clearRecentlyViewedCookie();
+      expect(cookieValue()).toBeUndefined();
+    });
+
+    it('hydrates from /api/products/summaries preserving cookie order', async () => {
+      const fetchMock = vi.fn(async () => ({
+        ok: true,
+        json: async () => [
+          { id: 2, name: '상품 2', price: 2000, thumbnailUrl: 'https://img/2.jpg' },
+          { id: 1, name: '상품 1', price: 1000, thumbnailUrl: null },
+        ],
+      })) as unknown as typeof fetch;
+      vi.stubGlobal('fetch', fetchMock);
+
+      const result = await hydrateRecentlyViewedByIds('https://product.posselect.com', [1, 2]);
+      expect(fetchMock).toHaveBeenCalledWith('https://product.posselect.com/api/products/summaries?ids=1,2');
+      expect(result.map((i) => i.id)).toEqual([1, 2]);
+      expect(result[0]).toMatchObject({ name: '상품 1', price: 1000, imageUrl: null, href: 'https://product.posselect.com/products/1' });
+      expect(result[1]).toMatchObject({ name: '상품 2', price: 2000, imageUrl: 'https://img/2.jpg', href: 'https://product.posselect.com/products/2' });
+      vi.unstubAllGlobals();
+    });
+
+    it('falls back to per-ID /api/products/{id} when batch summaries returns 404', async () => {
+      const fetchMock = vi.fn(async (url: string) => {
+        if (url.includes('/summaries')) return { ok: false, status: 404 };
+        if (url.endsWith('/api/products/9')) {
+          return {
+            ok: true,
+            json: async () => ({ id: 9, name: '상품 9', price: 9000, images: [{ imageUrl: 'https://img/9.jpg' }] }),
+          };
+        }
+        return { ok: false, status: 404 };
+      }) as unknown as typeof fetch;
+      vi.stubGlobal('fetch', fetchMock);
+
+      const result = await hydrateRecentlyViewedByIds('https://product.posselect.com', [9, 8]);
+      expect(result).toHaveLength(1);
+      expect(result[0]).toMatchObject({
+        id: 9,
+        name: '상품 9',
+        price: 9000,
+        imageUrl: 'https://img/9.jpg',
+        href: 'https://product.posselect.com/products/9',
+      });
+      vi.unstubAllGlobals();
     });
   });
 });

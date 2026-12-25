@@ -21,7 +21,9 @@ a { text-decoration: none; }
 .site-header { border-bottom: 1px solid var(--color-divider); background: var(--color-bg); }
 
 .site-header-utility {
-  display: flex; justify-content: flex-end; align-items: center; gap: var(--space-6);
+  position: relative;
+  display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center;
+  gap: var(--space-2) var(--space-6);
   padding: var(--space-2) var(--space-6);
   font-size: 12px; color: var(--color-neutral-700);
   border-bottom: 1px solid var(--color-divider);
@@ -86,24 +88,84 @@ a { text-decoration: none; }
    otherwise size this to its content's min-content width and force the row to
    overflow instead of shrinking — that overflow was pushing .site-header-actions
    off-screen on narrow viewports. */
-.site-header-search { flex: 1; min-width: 0; max-width: 520px; }
+.site-header-search { position: relative; flex: 1; min-width: 0; max-width: 520px; }
 .site-header-search-box {
   display: flex; align-items: center; height: 44px; min-width: 0;
   border: 1.5px solid var(--color-accent); border-radius: var(--radius-sm);
 }
 .site-header-search-box input {
-  border: none; height: 100%; flex: 1; min-width: 0; font-size: 14px; padding: 0 var(--space-4);
+  border: none; height: 100%; flex: 1; min-width: 0; font-size: 14px; padding: 0 var(--space-3) 0 var(--space-4);
   background: transparent; color: var(--color-text); font-family: inherit;
 }
 .site-header-search-box input:focus-visible { outline: none; }
 .site-header-search-box:has(input:focus-visible) { outline: 2px solid var(--color-accent); outline-offset: 2px; }
-.site-header-search-box button {
+.site-header-search-clear {
+  border: none; background: none; height: 100%; width: 32px; flex-shrink: 0; cursor: pointer;
+  color: var(--color-neutral-700); font-size: 18px; line-height: 1;
+  display: flex; align-items: center; justify-content: center; padding: 0;
+}
+.site-header-search-clear:hover { color: var(--color-accent); }
+.site-header-search-submit {
   border: none; height: 100%; width: 48px; flex-shrink: 0; cursor: pointer;
   background: var(--color-accent); color: var(--color-bg);
   border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
   display: flex; align-items: center; justify-content: center;
 }
-.site-header-search-box button:hover { background: var(--color-accent-600); }
+.site-header-search-submit:hover { background: var(--color-accent-600); }
+.site-header-search-dropdown {
+  position: absolute; top: calc(100% + 4px); left: 0; right: 0; z-index: 1000;
+  max-height: 420px; overflow-y: auto;
+  background: var(--color-bg); border: 1px solid var(--color-divider); border-radius: var(--radius-sm);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+}
+.site-header-search-section + .site-header-search-section { border-top: 1px solid var(--color-divider); }
+.site-header-search-dropdown-head {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: var(--space-2) var(--space-4); font-size: 12px; font-weight: 600;
+  color: var(--color-neutral-700); background: var(--color-neutral-100);
+}
+.site-header-search-dropdown-head button {
+  border: none; background: none; cursor: pointer; color: var(--color-neutral-700); font: inherit; font-size: 11px; padding: 0;
+}
+.site-header-search-dropdown-head button:hover { color: var(--color-accent); }
+.site-header-search-dropdown-list { list-style: none; margin: 0; padding: 0; }
+.site-header-search-dropdown-list li {
+  display: flex; align-items: center; min-width: 0;
+}
+.site-header-search-dropdown-list li.active,
+.site-header-search-dropdown-list li:hover { background: var(--color-neutral-100); }
+.site-header-search-recent-term {
+  flex: 1; min-width: 0; border: none; background: none; cursor: pointer; text-align: left;
+  padding: var(--space-2) var(--space-4); font: inherit; font-size: 13px; color: var(--color-text);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.site-header-search-recent-remove {
+  border: none; background: none; cursor: pointer; color: var(--color-neutral-700);
+  width: 32px; height: 32px; flex-shrink: 0; font-size: 16px; line-height: 1;
+}
+.site-header-search-recent-remove:hover { color: var(--color-accent); }
+.site-header-search-suggestion {
+  display: flex; align-items: center; gap: var(--space-3); width: 100%; min-width: 0;
+  padding: var(--space-2) var(--space-4); color: var(--color-text); font-size: 13px;
+}
+.site-header-search-suggestion-badge {
+  flex-shrink: 0; font-size: 10px; font-weight: 600; padding: 2px 6px; border-radius: var(--radius-sm);
+  background: var(--color-accent-100); color: var(--color-accent-800);
+}
+.site-header-search-suggestion-thumb,
+.site-header-search-suggestion-thumb-empty {
+  width: 32px; height: 32px; flex-shrink: 0; border-radius: var(--radius-sm); object-fit: cover;
+  background: var(--color-neutral-100);
+}
+.site-header-search-suggestion-name {
+  flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.site-header-search-suggestion-price {
+  flex-shrink: 0; font-size: 12px; font-weight: 600; color: var(--color-neutral-700);
+}
+.site-header-search-empty {
+  padding: var(--space-4); text-align: center; color: var(--color-neutral-700); font-size: 13px; margin: 0;
+}
 
 .site-header-actions { display: flex; flex-shrink: 0; gap: 4px; margin-left: auto; }
 .site-header-action {
@@ -145,6 +207,35 @@ a { text-decoration: none; }
 .site-header-notify-list li.read a,
 .site-header-notify-list li.read button { color: var(--color-neutral-700); cursor: default; }
 .site-header-notify-list li.read a { cursor: pointer; }
+.site-header-notify-toolbar {
+  display: flex; align-items: center; justify-content: flex-end;
+  padding: var(--space-2) var(--space-4); border-bottom: 1px solid var(--color-divider);
+  font-size: 12px; color: var(--color-neutral-700);
+}
+.site-header-notify-filter {
+  display: inline-flex; align-items: center; gap: 6px; cursor: pointer; user-select: none;
+}
+.site-header-notify-error {
+  display: flex; flex-direction: column; align-items: center; gap: var(--space-2);
+  padding: var(--space-4);
+}
+.site-header-notify-error .site-header-recent-empty { padding: 0; margin: 0; }
+.site-header-notify-retry {
+  border: 1px solid var(--color-divider); border-radius: var(--radius-sm); background: var(--color-bg);
+  color: var(--color-text); font: inherit; font-size: 12px; padding: 6px 12px; cursor: pointer;
+}
+.site-header-notify-retry:hover { border-color: var(--color-accent); color: var(--color-accent); }
+.site-header-notify-meta {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--space-2);
+}
+.site-header-notify-type {
+  display: inline-flex; align-items: center; font-size: 10px; font-weight: 600;
+  padding: 1px 6px; border-radius: var(--radius-sm);
+  background: var(--color-neutral-100); color: var(--color-neutral-700);
+}
+.site-header-notify-list li:not(.read) .site-header-notify-type {
+  background: var(--color-accent-100); color: var(--color-accent-800);
+}
 .site-header-notify-title { display: flex; align-items: center; gap: var(--space-2); font-size: 13.5px; font-weight: 600; }
 .site-header-notify-list li.read .site-header-notify-title { font-weight: 400; }
 .site-header-notify-dot {
@@ -205,7 +296,10 @@ a { text-decoration: none; }
 .site-header-category-panel-children a:hover { background: var(--color-neutral-100); color: var(--color-accent); }
 
 @media (max-width: 768px) {
-  .site-header-utility { gap: var(--space-4); padding: var(--space-2) var(--space-4); font-size: 11px; }
+  .site-header-utility { gap: var(--space-2) var(--space-4); padding: var(--space-2) var(--space-4); font-size: 11px; }
+  /* 최근 본 상품 패널도 알림 패널과 동일하게 헤더 줄 좌우에 맞춘다(320~375px 오버플로우 방지). */
+  .site-header-recent { position: static; }
+  .site-header-recent-panel { left: var(--space-4); right: var(--space-4); width: auto; top: 100%; max-width: calc(100vw - var(--space-8)); }
   .site-header-main { padding: var(--space-3) var(--space-4); gap: var(--space-3); }
   /* 아이콘만 남기되 글자는 스크린리더 이름으로 남긴다. */
   .site-header-action span.label {

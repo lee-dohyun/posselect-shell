@@ -6,6 +6,7 @@ import {
   fetchUnreadCount,
   markAllRead,
   markRead,
+  notificationTypeLabel,
   relativeTime,
   safeLink,
   settleWithin,
@@ -32,6 +33,20 @@ describe('notifications', () => {
       expect(badgeLabel(1)).toBe('1');
       expect(badgeLabel(99)).toBe('99');
       expect(badgeLabel(100)).toBe('99+');
+    });
+  });
+
+  describe('notificationTypeLabel', () => {
+    it('알림 유형 코드를 한글 배지로 변환하고 미등록 코드는 알림으로 폴백한다', () => {
+      expect(notificationTypeLabel('ORDER_PAID')).toBe('결제완료');
+      expect(notificationTypeLabel('ORDER_SHIPPED')).toBe('배송시작');
+      expect(notificationTypeLabel('ORDER_DELIVERED')).toBe('배송완료');
+      expect(notificationTypeLabel('ORDER_REFUNDED')).toBe('환불완료');
+      expect(notificationTypeLabel('CLAIM_REJECTED')).toBe('클레임반려');
+      expect(notificationTypeLabel('EXCHANGE_SHIPPED')).toBe('교환배송');
+      expect(notificationTypeLabel('ORDER_EXPIRED')).toBe('주문만료');
+      expect(notificationTypeLabel('INQUIRY_ANSWERED')).toBe('문의답변');
+      expect(notificationTypeLabel('UNKNOWN_FUTURE_TYPE')).toBe('알림');
     });
   });
 

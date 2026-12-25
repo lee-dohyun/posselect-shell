@@ -20,6 +20,40 @@ export interface NotificationInbox {
   items: NotificationItem[];
 }
 
+/**
+ * 알림 유형 코드를 사용자에게 노출할 한글 배지 문구로 변환하는 매핑.
+ *
+ * 서버의 내부 이벤트 코드(`ORDER_PAID` 등)를 그대로 출력하지 않고, 신규 유형이 추가되더라도
+ * 깨진 영문 상수가 아닌 깔끔한 기본 문구로 표시하기 위해 중앙 관리한다.
+ *
+ * @author leedohyun
+ * @since 2026-12-25
+ * @see {@link https://github.com/lee-dohyun/posselect-shell/issues/180}
+ */
+export const NOTIFICATION_TYPE_LABELS: Readonly<Record<string, string>> = {
+  ORDER_PAID: '결제완료',
+  ORDER_SHIPPED: '배송시작',
+  ORDER_DELIVERED: '배송완료',
+  ORDER_REFUNDED: '환불완료',
+  CLAIM_REJECTED: '클레임반려',
+  EXCHANGE_SHIPPED: '교환배송',
+  ORDER_EXPIRED: '주문만료',
+  INQUIRY_ANSWERED: '문의답변',
+};
+
+/**
+ * 알림 유형 코드에 대응하는 한글 배지 레이블을 반환한다.
+ *
+ * 미등록 유형 코드가 내려와도 사용자 화면에 원시 enum 문자열이 노출되지 않도록 `'알림'`으로 폴백한다.
+ *
+ * @author leedohyun
+ * @since 2026-12-25
+ * @see {@link https://github.com/lee-dohyun/posselect-shell/issues/180}
+ */
+export function notificationTypeLabel(type: string): string {
+  return NOTIFICATION_TYPE_LABELS[type] ?? '알림';
+}
+
 /** 배지에 그대로 찍으면 버튼을 넘치므로 두 자리까지만 보여 준다. */
 export const BADGE_MAX = 99;
 

@@ -51,6 +51,20 @@ describe('공통 셸 대표 호스트(www.posselect.com) 링크 계약', () => {
 
       expect(legacyLinks).toEqual([]);
     });
+
+    it('고객센터는 www FAQ, 비로그인 주문조회는 guest-order 를 가리키고 전체카테고리에 하드코딩 aria-current 를 두지 않는다', () => {
+      const html = renderHeaderHtml();
+      const doc = new DOMParser().parseFromString(html, 'text/html');
+      const links = extractLinks(html);
+
+      expect(links.find((link) => link.text === '고객센터')?.href).toBe(`${CANONICAL_STORE_ORIGIN}/faq`);
+      expect(links.find((link) => link.text === '주문조회')?.href).toBe('https://product.posselect.com/guest-order');
+
+      const allCat = Array.from(doc.querySelectorAll('nav.site-header-categories a')).find(
+        (anchor) => anchor.textContent?.trim() === '전체카테고리',
+      );
+      expect(allCat?.getAttribute('aria-current')).toBeNull();
+    });
   });
 
   describe('Footer', () => {
@@ -86,10 +100,22 @@ describe('공통 셸 대표 호스트(www.posselect.com) 링크 계약', () => {
       expect(legacyLinks).toEqual([]);
     });
 
-    it('고객센터 1:1 문의 링크는 기존 customer 호스트를 유지한다', () => {
+    it('고객센터 1:1 문의 링크는 customer /inquiries 경로를 가리킨다', () => {
       const inquiryLink = renderFooterLinks().find((link) => link.text === '1:1 문의');
 
-      expect(inquiryLink?.href).toBe('https://customer.posselect.com/mypage');
+      expect(inquiryLink?.href).toBe('https://customer.posselect.com/inquiries');
+    });
+
+    it('미개설 외부 앱/SNS 링크는 <a> 대신 비활성 span[aria-disabled="true"]로 렌더링한다', () => {
+      const html = renderToStaticMarkup(React.createElement(Footer));
+      const links = extractLinks(html);
+      const bannedHosts = ['apps.apple.com', 'play.google.com', 'instagram.com', 'facebook.com', 'youtube.com'];
+      const brokenLinks = links.filter((link) => bannedHosts.some((host) => link.href?.includes(host)));
+      expect(brokenLinks).toEqual([]);
+
+      const doc = new DOMParser().parseFromString(html, 'text/html');
+      const disabledSpans = doc.querySelectorAll('span[aria-disabled="true"]');
+      expect(disabledSpans.length).toBe(5);
     });
   });
 });
