@@ -46,6 +46,8 @@ describe('notifications', () => {
       expect(notificationTypeLabel('EXCHANGE_SHIPPED')).toBe('교환배송');
       expect(notificationTypeLabel('ORDER_EXPIRED')).toBe('주문만료');
       expect(notificationTypeLabel('INQUIRY_ANSWERED')).toBe('문의답변');
+      expect(notificationTypeLabel('RESTOCK_ALERT')).toBe('재입고 알림');
+      expect(notificationTypeLabel('PRODUCT_QUESTION_ANSWERED')).toBe('상품 Q&A 답변');
       expect(notificationTypeLabel('UNKNOWN_FUTURE_TYPE')).toBe('알림');
     });
   });

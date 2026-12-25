@@ -178,6 +178,8 @@ describe('Header interactive UX (posselect-shell#180)', () => {
             items: [
               { id: '1', type: 'ORDER_PAID', title: '결제 완료 안내', body: null, linkUrl: null, read: false, createdAt: '2026-12-25T10:00:00Z' },
               { id: '2', type: 'ORDER_SHIPPED', title: '이미 읽은 배송 안내', body: null, linkUrl: null, read: true, createdAt: '2026-12-24T10:00:00Z' },
+              { id: '3', type: 'RESTOCK_ALERT', title: '재입고 안내', body: null, linkUrl: null, read: false, createdAt: '2026-12-25T11:00:00Z' },
+              { id: '4', type: 'PRODUCT_QUESTION_ANSWERED', title: 'Q&A 답변 안내', body: null, linkUrl: null, read: false, createdAt: '2026-12-25T11:30:00Z' },
             ],
           }),
         };
@@ -203,6 +205,13 @@ describe('Header interactive UX (posselect-shell#180)', () => {
 
     expect(shadow.textContent).toContain('결제완료');
     expect(shadow.textContent).toContain('배송시작');
+    expect(shadow.textContent).toContain('재입고 알림');
+    expect(shadow.textContent).toContain('상품 Q&A 답변');
+
+    const footerLink = shadow.querySelector<HTMLAnchorElement>('.site-header-notify-footer a');
+    expect(footerLink).not.toBeNull();
+    expect(footerLink?.textContent).toBe('전체 알림 보기');
+    expect(footerLink?.getAttribute('href')).toBe('https://customer.posselect.com/mypage/notifications');
 
     const filterCheckbox = shadow.querySelector<HTMLInputElement>('.site-header-notify-filter input[type="checkbox"]');
     act(() => filterCheckbox?.click());

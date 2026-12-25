@@ -39,6 +39,8 @@ export const NOTIFICATION_TYPE_LABELS: Readonly<Record<string, string>> = {
   EXCHANGE_SHIPPED: '교환배송',
   ORDER_EXPIRED: '주문만료',
   INQUIRY_ANSWERED: '문의답변',
+  RESTOCK_ALERT: '재입고 알림',
+  PRODUCT_QUESTION_ANSWERED: '상품 Q&A 답변',
 };
 
 /**

@@ -64,6 +64,7 @@ interface HeaderProps {
 const HOME_URL = 'https://www.posselect.com';
 const FAQ_URL = 'https://www.posselect.com/faq';
 const MYPAGE_URL = 'https://customer.posselect.com/mypage';
+const NOTIFICATIONS_URL = 'https://customer.posselect.com/mypage/notifications';
 const GUEST_ORDER_URL = 'https://product.posselect.com/guest-order';
 const CART_CHANGE_EVENT = 'posselect:cart-change';
 
@@ -873,6 +874,9 @@ export function Header({ searchHref, categoriesApiBase, authApiBase, cartApiBase
                       })}
                     </ul>
                   )}
+                  <div className="site-header-notify-footer">
+                    <a href={NOTIFICATIONS_URL}>전체 알림 보기</a>
+                  </div>
                 </div>
               </>
             )}

@@ -243,6 +243,15 @@ a { text-decoration: none; }
 }
 .site-header-notify-body { font-size: 12.5px; color: var(--color-neutral-700); overflow-wrap: anywhere; }
 .site-header-notify-time { font-size: 11px; color: var(--color-neutral-700); }
+.site-header-notify-footer {
+  border-top: 1px solid var(--color-divider); text-align: center;
+}
+.site-header-notify-footer a {
+  display: block; padding: var(--space-3) var(--space-4);
+  font-size: 12.5px; font-weight: 600; color: var(--color-neutral-700);
+}
+.site-header-notify-footer a:hover,
+.site-header-notify-footer a:focus-visible { color: var(--color-accent); background: var(--color-neutral-100); }
 
 .site-header-categories {
   display: flex; align-items: center; gap: var(--space-6);
