@@ -19,6 +19,12 @@ import {
   settleWithin,
   type NotificationItem,
 } from '../lib/notifications';
+import {
+  clearRefreshedAt,
+  isCustomerProtectedLocation,
+  refreshSession,
+  startSessionKeepAlive,
+} from '../lib/sessionKeepAlive';
 import { useModalFocus } from '../lib/useModalFocus';
 
 interface HeaderCategory {
@@ -125,20 +131,76 @@ export function Header({ searchHref, categoriesApiBase, authApiBase, cartApiBase
       })
       .catch(() => setCategories([]));
 
-    fetch(`${authApiBase}/api/auth/me`, { credentials: 'include' })
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => setUser(data))
-      .catch(() => setUser(null))
-      .finally(() => setChecked(true));
+    let cancelled = false;
+    const fetchCart = () => {
+      fetch(`${cartApiBase}/api/cart`, { credentials: 'include' })
+        .then((res) => (res.ok ? res.json() : null))
+        .then((data: Cart | null) => {
+          if (cancelled) return;
+          const count = data?.items?.reduce((sum, item) => sum + item.quantity, 0) ?? 0;
+          setCartCount(count);
+        })
+        .catch(() => {
+          if (!cancelled) setCartCount(0);
+        });
+    };
 
-    fetch(`${cartApiBase}/api/cart`, { credentials: 'include' })
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data: Cart | null) => {
-        const count = data?.items?.reduce((sum, item) => sum + item.quantity, 0) ?? 0;
-        setCartCount(count);
-      })
-      .catch(() => setCartCount(0));
+    const loadAuthAndCart = async () => {
+      let meRes: Response | null = null;
+      try {
+        meRes = await fetch(`${authApiBase}/api/auth/me`, { credentials: 'include' });
+      } catch {
+        if (!cancelled) {
+          setUser(null);
+          setChecked(true);
+        }
+        fetchCart();
+        return;
+      }
+
+      if (meRes.status === 401) {
+        const refreshed = await refreshSession({ force: true });
+        if (refreshed === 'ok' && !cancelled) {
+          try {
+            meRes = await fetch(`${authApiBase}/api/auth/me`, { credentials: 'include' });
+          } catch {
+            meRes = null;
+          }
+        }
+      }
+
+      if (!cancelled) {
+        if (meRes && meRes.ok) {
+          const data = await meRes.json().catch(() => null);
+          setUser(data);
+        } else {
+          setUser(null);
+        }
+        setChecked(true);
+      }
+      fetchCart();
+    };
+
+    void loadAuthAndCart();
+    return () => {
+      cancelled = true;
+    };
   }, [categoriesApiBase, authApiBase, cartApiBase]);
+
+  // 로그인 세션 자동 갱신(gateway#445). ACCESS_TOKEN 만료(5분) 전 3분 간격 및 탭 복귀 시
+  // same-origin POST /api/auth/refresh 를 호출한다. 만료(401) 확정 시 사용자 상태를 비우고,
+  // customer.posselect.com 보호 페이지에서는 로그인 화면으로 보낸다.
+  useEffect(() => {
+    if (!loggedIn) return;
+    return startSessionKeepAlive({
+      onExpired: () => {
+        setUser(null);
+        if (isCustomerProtectedLocation(window.location.hostname, window.location.pathname)) {
+          window.location.href = `https://customer.posselect.com/login?redirect_uri=${encodeURIComponent(window.location.href)}`;
+        }
+      },
+    });
+  }, [loggedIn]);
 
   // 안 읽은 알림 개수. 로그인 확인이 끝난 뒤에만 부른다 — customer 호스트는 로그인 강제 호스트라
   // 비로그인으로 부르면 로그인 페이지로 302 가 나간다. 탭이 가려져 있는 동안은 폴링을 쉰다.
@@ -217,8 +279,13 @@ export function Header({ searchHref, categoriesApiBase, authApiBase, cartApiBase
               type="button"
               className="link"
               onClick={async () => {
+                clearRefreshedAt();
                 await fetch(`${authApiBase}/api/auth/logout`, { method: 'POST', credentials: 'include' });
-                window.location.reload();
+                if (window.location.hostname === 'customer.posselect.com') {
+                  window.location.href = '/login?logged_out=1';
+                } else {
+                  window.location.reload();
+                }
               }}
             >
               로그아웃
