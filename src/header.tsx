@@ -1,5 +1,7 @@
+import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
 import { Header } from './components/Header';
+import { SkipLink } from './components/SkipLink';
 import { SHELL_CSS } from './styles';
 import {
   addRecentlyViewed,
@@ -7,6 +9,7 @@ import {
   clearRecentlyViewed,
   syncRecentlyViewedCookie,
 } from './lib/recentlyViewed';
+import { skipToContent } from './lib/skipToContent';
 
 // 호스트 앱(product.front 등)은 posselect-shell을 빌드 타임 의존성으로 설치하지 않고
 // <script> 태그로만 로드하므로(header.tsx 상단 아키텍처 주석 참고), 상품 조회 기록 함수도
@@ -55,13 +58,20 @@ class PosselectHeaderElement extends HTMLElement {
     const mountPoint = document.createElement('div');
     shadow.appendChild(mountPoint);
 
-    createRoot(mountPoint).render(
-      <Header
-        searchHref={attr(this, 'search-href', DEFAULT_SEARCH_HREF)}
-        authApiBase={attr(this, 'auth-api-base', DEFAULT_AUTH_API_BASE)}
-        cartApiBase={attr(this, 'cart-api-base', DEFAULT_CART_API_BASE)}
-        categoriesApiBase={attr(this, 'categories-api-base', DEFAULT_CATEGORIES_API_BASE)}
-      />
+    // 바로 그린다. 나중에 그리면 요소가 정의된 뒤 한동안 높이 0 인 헤더가 보였다가 본문을 밀어낸다(#174).
+    const root = createRoot(mountPoint);
+    flushSync(() =>
+      root.render(
+        <>
+          <SkipLink onSkip={() => skipToContent(this)} />
+          <Header
+            searchHref={attr(this, 'search-href', DEFAULT_SEARCH_HREF)}
+            authApiBase={attr(this, 'auth-api-base', DEFAULT_AUTH_API_BASE)}
+            cartApiBase={attr(this, 'cart-api-base', DEFAULT_CART_API_BASE)}
+            categoriesApiBase={attr(this, 'categories-api-base', DEFAULT_CATEGORIES_API_BASE)}
+          />
+        </>,
+      ),
     );
   }
 }

@@ -10,12 +10,12 @@ const HOME_URL = 'https://www.posselect.com';
  *
  * 모든 쇼핑몰 내부 안내 링크는 대표 호스트(`www.posselect.com`)를 직접 가리켜
  * 클릭 시 301 리다이렉트 없이 즉시 목적 페이지로 이동하도록 보장한다.
- * 아직 개설되지 않은 외부 앱/SNS 채널은 404 이동을 막기 위해 비활성 `span[aria-disabled="true"]`로 표시한다.
+ * 아직 없는 앱·SNS 채널과 쓸 수 없는 결제수단은 표시하지 않는다. 실제로 열리거나 결제가 연동되면 그때 넣는다.
  *
  * @author leedohyun
  * @since 2026-12-25
  * @see {@link https://github.com/lee-dohyun/posselect-shell/issues/164}
- * @see {@link https://github.com/lee-dohyun/posselect-shell/issues/180}
+ * @see {@link https://github.com/lee-dohyun/posselect-shell/issues/178}
  */
 export function Footer() {
   const year = new Date().getFullYear();
@@ -73,44 +73,6 @@ export function Footer() {
 
       <div className="site-footer-bottom">
         <div className="site-footer-copyright">© {year} PosSelect Corp. All rights reserved.</div>
-        {/* 미개설 SNS/앱 채널: 실제 페이지가 없어 클릭 시 404 로 이동하는 것을 막고
-            span + aria-disabled 로 "준비 중" 상태를 명시한다(posselect-shell#180). */}
-        <div className="site-footer-social">
-          <span className="icon-btn" aria-disabled="true" title="Instagram (준비 중)">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
-              <rect x="2" y="2" width="20" height="20" rx="5"></rect>
-              <circle cx="12" cy="12" r="4.2"></circle>
-              <circle cx="17.4" cy="6.6" r="1"></circle>
-            </svg>
-          </span>
-          <span className="icon-btn" aria-disabled="true" title="Facebook (준비 중)">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
-              <path d="M14 9V6a2 2 0 0 1 2-2h2V1h-3a5 5 0 0 0-5 5v3H7v3h3v10h4V12h3l1-3h-4z"></path>
-            </svg>
-          </span>
-          <span className="icon-btn" aria-disabled="true" title="YouTube (준비 중)">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
-              <rect x="2" y="4" width="20" height="16" rx="3"></rect>
-              <polygon points="10 9 15 12 10 15" fill="currentColor" stroke="none"></polygon>
-            </svg>
-          </span>
-        </div>
-        <div className="site-footer-payments">
-          <span className="tag">VISA</span>
-          <span className="tag">Mastercard</span>
-          <span className="tag">KakaoPay</span>
-          <span className="tag">네이버페이</span>
-          <span className="tag">무통장입금</span>
-        </div>
-      </div>
-
-      <div className="site-footer-app">
-        <span className="badge" aria-disabled="true" title="앱 출시 준비 중">
-          App Store
-        </span>
-        <span className="badge" aria-disabled="true" title="앱 출시 준비 중">
-          Google Play
-        </span>
       </div>
     </footer>
   );
