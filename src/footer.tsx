@@ -1,6 +1,6 @@
 import { createRoot } from 'react-dom/client';
 import { Footer } from './components/Footer';
-import { SHELL_CSS } from './styles';
+import { FOOTER_DOCUMENT_CSS, SHELL_CSS } from './styles';
 
 class PosselectFooterElement extends HTMLElement {
   connectedCallback() {
@@ -18,6 +18,14 @@ class PosselectFooterElement extends HTMLElement {
   }
 }
 
+const DOCUMENT_STYLE_ID = 'posselect-footer-layout';
+
 if (!customElements.get('posselect-footer')) {
+  if (!document.getElementById(DOCUMENT_STYLE_ID)) {
+    const layout = document.createElement('style');
+    layout.id = DOCUMENT_STYLE_ID;
+    layout.textContent = FOOTER_DOCUMENT_CSS;
+    document.head.appendChild(layout);
+  }
   customElements.define('posselect-footer', PosselectFooterElement);
 }

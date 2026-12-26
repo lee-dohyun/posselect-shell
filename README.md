@@ -95,6 +95,28 @@ SVG 컴포넌트가 아니라 `<img>` 태그로, MinIO `cdn` 버킷(프로덕션
 속성 없음 — 완전 정적. 링크 그룹(`.site-footer-links`)은 `flex-wrap: wrap`으로 좁은 화면에서
 자연스럽게 줄바꿈되도록 되어 있음 — 새 링크 그룹을 추가할 때 이 wrap 동작을 깨뜨리지 말 것.
 
+`footer.js` 는 호스트 문서에 `<style id="posselect-footer-layout">` 을 하나 넣는다. 본문이 짧거나 아직
+비어 있어도 푸터가 첫 화면 아래에서 시작하게 해서, 본문이 채워질 때 푸터가 밀리지 않게 한다(#174).
+`<posselect-footer>` 가 `body` 의 직계 자식이고 `body` 가 flex/grid 가 아닐 때만 적용된다.
+
+### 헤더 자리 잡기 (호스트 CSS)
+
+스크립트가 도착하기 전의 헤더 높이는 0 이라, 셸만으로는 본문이 밀리는 것을 막을 수 없다(#174).
+호스트의 전역 CSS 에 아래를 넣는다. `:not(:defined)` 라서 헤더가 그려지면 저절로 풀린다. 헤더 높이를
+바꾸면 이 값도 다시 재서 함께 고친다(2026-12-26 실측 154.2 / 146.3 / 200.5 / 250.7px).
+
+```css
+posselect-header:not(:defined) { display: block; min-height: 154px; }
+@media (max-width: 768px) { posselect-header:not(:defined) { min-height: 146px; } }
+@media (max-width: 480px) { posselect-header:not(:defined) { min-height: 200px; } }
+@media (max-width: 374px) { posselect-header:not(:defined) { min-height: 250px; } }
+```
+
+### 본문 바로가기
+
+헤더의 첫 요소는 키보드로만 보이는 「본문 바로가기」다(#179). 호스트의 `<main>` 으로, 없으면 헤더 다음에
+보이는 첫 요소로 포커스를 옮긴다. 본문은 `<main>` 으로 감싸는 것이 좋다.
+
 ## 호스트 앱에서 쓰는 법
 
 ```tsx

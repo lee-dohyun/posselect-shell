@@ -106,16 +106,15 @@ describe('공통 셸 대표 호스트(www.posselect.com) 링크 계약', () => {
       expect(inquiryLink?.href).toBe('https://customer.posselect.com/inquiries');
     });
 
-    it('미개설 외부 앱/SNS 링크는 <a> 대신 비활성 span[aria-disabled="true"]로 렌더링한다', () => {
+    it('아직 없는 앱·SNS 채널과 쓸 수 없는 결제수단을 보여 주지 않는다', () => {
       const html = renderToStaticMarkup(React.createElement(Footer));
-      const links = extractLinks(html);
-      const bannedHosts = ['apps.apple.com', 'play.google.com', 'instagram.com', 'facebook.com', 'youtube.com'];
-      const brokenLinks = links.filter((link) => bannedHosts.some((host) => link.href?.includes(host)));
-      expect(brokenLinks).toEqual([]);
+      const unavailable = [
+        'App Store', 'Google Play', 'Instagram', 'Facebook', 'YouTube',
+        'VISA', 'Mastercard', 'KakaoPay', '네이버페이', '무통장입금',
+      ];
 
-      const doc = new DOMParser().parseFromString(html, 'text/html');
-      const disabledSpans = doc.querySelectorAll('span[aria-disabled="true"]');
-      expect(disabledSpans.length).toBe(5);
+      expect(unavailable.filter((name) => html.includes(name))).toEqual([]);
+      expect(html).not.toContain('aria-disabled');
     });
   });
 });

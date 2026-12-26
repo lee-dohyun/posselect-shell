@@ -17,6 +17,14 @@ a { text-decoration: none; }
   overflow: hidden; clip-path: inset(50%); white-space: nowrap;
 }
 [role='dialog']:focus { outline: none; }
+/* 본문 바로가기(#179). 포커스를 받을 때만 보이고, fixed 라서 나타나도 헤더가 밀리지 않는다. */
+.skip-link {
+  position: fixed; top: var(--space-2); left: var(--space-2); z-index: 1002;
+  padding: var(--space-3) var(--space-4); border-radius: var(--radius-sm);
+  background: var(--color-text); color: var(--color-bg); font-size: 14px; font-weight: 600;
+}
+.skip-link:not(:focus) { clip-path: inset(50%); width: 1px; height: 1px; padding: 0; overflow: hidden; white-space: nowrap; }
+.skip-link:focus { outline: 2px solid var(--color-accent); outline-offset: 2px; }
 
 .site-header { border-bottom: 1px solid var(--color-divider); background: var(--color-bg); }
 
@@ -337,6 +345,11 @@ a { text-decoration: none; }
    남아 375px 기준 354.6px으로 들어간다. 320px처럼 그보다도 좁으면 flex-wrap 덕분에
    액션이 한 줄 더 내려갈 뿐 가로 스크롤은 생기지 않는다. */
 @media (max-width: 480px) {
+  /* 로그인 확인이 끝나면 링크가 늘어 두 줄로 바뀌면서 본문을 23px 밀었다(#174). 한 줄을 유지하도록
+     아래 아이콘 줄에도 있는 마이페이지(이름 바로 뒤 링크)를 여기서만 빼고, 남는 폭을 넘는 이름은 줄임표로 자른다. */
+  .site-header-utility { flex-wrap: nowrap; white-space: nowrap; column-gap: var(--space-3); }
+  .site-header-utility > span:first-child + a { display: none; }
+  .site-header-utility > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
   .site-header-main { flex-wrap: wrap; row-gap: var(--space-3); }
   .site-header-search { order: 3; flex-basis: 100%; max-width: none; }
   /* 로고를 조금 줄여 첫 줄에 여유를 준다(액션 아이콘은 이미 40px이라 터치 타깃상 더 줄이지 않음). */
@@ -370,30 +383,26 @@ a { text-decoration: none; }
   padding: var(--space-4) var(--space-6); flex-wrap: wrap;
 }
 .site-footer-copyright { font-size: 11px; color: var(--color-neutral-700); }
-.site-footer-social { display: flex; gap: var(--space-2); }
-.site-footer-social .icon-btn {
-  display: flex; align-items: center; justify-content: center; width: 26px; height: 26px;
-  border-radius: 50%; border: 1px solid var(--color-divider); color: var(--color-neutral-700); cursor: default;
-}
-.site-footer-payments { display: flex; gap: var(--space-2); flex-wrap: wrap; }
-.site-footer .tag {
-  display: inline-flex; align-items: center; font-size: 11px; letter-spacing: 0.02em;
-  padding: 3px 10px; border-radius: calc(var(--radius-md) * 0.75);
-  border: 1px solid var(--color-accent); color: var(--color-accent);
-}
-.site-footer-app {
-  display: flex; gap: var(--space-2); padding: 0 var(--space-6) var(--space-6);
-}
-.site-footer-app .badge {
-  display: inline-flex; align-items: center; gap: 6px; font-size: 11px; cursor: default;
-  padding: 6px 12px; border-radius: var(--radius-sm); border: 1px solid var(--color-divider);
-  color: var(--color-neutral-700);
-}
 
 @media (max-width: 768px) {
   .site-footer-top { padding: var(--space-6) var(--space-4); gap: var(--space-6); }
   .site-footer-links { gap: var(--space-6); width: 100%; }
   .site-footer-bottom { padding: var(--space-4); justify-content: flex-start; }
-  .site-footer-app { padding: 0 var(--space-4) var(--space-4); }
 }
+`;
+
+/**
+ * 푸터 스크립트가 호스트 문서에 넣는 CSS. 본문이 비어 있거나 짧은 동안에도 푸터를 첫 화면 아래에서 시작시킨다.
+ *
+ * 본문을 브라우저에서 채우는 화면은 푸터가 먼저 첫 화면 가운데에 그려졌다가 본문이 오면 밀려난다(#174).
+ * 폭 0 · 높이 100vh 인 float 을 세우고 푸터가 그것을 비켜 가게(clear) 한다. body 에 min-height 나 flex 를
+ * 주는 방법과 달리 본문 요소의 폭·여백 계산을 바꾸지 않고, 푸터 높이를 숫자로 적어 둘 필요도 없다.
+ *
+ * @author leedohyun
+ * @since 2026-12-26
+ * @see {@link https://github.com/lee-dohyun/posselect-shell/issues/174}
+ */
+export const FOOTER_DOCUMENT_CSS = `
+body:has(> posselect-footer)::before { content: ''; float: left; width: 0; height: 100vh; }
+posselect-footer { display: block; clear: left; }
 `;
