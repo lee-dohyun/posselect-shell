@@ -110,13 +110,15 @@ SVG 컴포넌트가 아니라 `<img>` 태그로, MinIO `cdn` 버킷(프로덕션
 
 스크립트가 도착하기 전의 헤더 높이는 0 이라, 셸만으로는 본문이 밀리는 것을 막을 수 없다(#174).
 호스트의 전역 CSS 에 아래를 넣는다. `:not(:defined)` 라서 헤더가 그려지면 저절로 풀린다. 헤더 높이를
-바꾸면 이 값도 다시 재서 함께 고친다(2026-12-26 실측 154.2 / 146.3 / 200.5 / 250.7px).
+바꾸면 이 값도 다시 재서 store/product/customer.front 를 함께 고친다(2026-12-26 실측 154.2 / 146.3 / 200.5px).
+
+362px 이하는 글꼴이 온 뒤 헤더가 250.7px 로 한 번 더 늘어난다. 그래도 처음 그려지는 높이인 200px 로 잡는다.
+250px 로 잡으면 줄었다가 다시 늘어 더 밀린다(360px, 셸 3초 지연 CLS: 200px 0.061, 250px 0.110).
 
 ```css
 posselect-header:not(:defined) { display: block; min-height: 154px; }
 @media (max-width: 768px) { posselect-header:not(:defined) { min-height: 146px; } }
 @media (max-width: 480px) { posselect-header:not(:defined) { min-height: 200px; } }
-@media (max-width: 374px) { posselect-header:not(:defined) { min-height: 250px; } }
 ```
 
 ### 본문 바로가기
