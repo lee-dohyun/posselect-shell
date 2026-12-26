@@ -28,6 +28,12 @@ a { text-decoration: none; }
 
 .site-header { border-bottom: 1px solid var(--color-divider); background: var(--color-bg); }
 
+.site-header-login-ended {
+  margin: 0; padding: var(--space-2) var(--space-4); text-align: center; font-size: 13px;
+  background: var(--color-neutral-100); color: var(--color-text);
+}
+.site-header-login-ended a { color: inherit; font-weight: 600; text-decoration: underline; }
+
 .site-header-utility {
   position: relative;
   display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center;

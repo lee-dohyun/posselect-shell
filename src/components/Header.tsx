@@ -39,6 +39,7 @@ import {
   isCategoryActive,
   readInitialSearchQuery,
 } from '../lib/navigation';
+import { LOGIN_ENDED_EVENT, isLoginEnded, loginUrl, needsRefresh } from '../lib/loginSession';
 import { useModalFocus } from '../lib/useModalFocus';
 
 interface HeaderCategory {
@@ -117,6 +118,7 @@ export function Header({ searchHref, categoriesApiBase, authApiBase, cartApiBase
   const [user, setUser] = useState<AuthMe | null>(null);
   const [cartCount, setCartCount] = useState(0);
   const [checked, setChecked] = useState(false);
+  const [loginEnded, setLoginEnded] = useState(() => isLoginEnded());
   const [currentHref] = useState(() => (typeof window !== 'undefined' ? window.location.href : ''));
 
   // 쿠팡의 "카테고리" 버튼처럼 좌측 플라이아웃 패널을 여닫는 상태. 모바일/데스크톱 동일하게
@@ -239,6 +241,16 @@ export function Header({ searchHref, categoriesApiBase, authApiBase, cartApiBase
     };
   }, [categoriesApiBase, authApiBase, refreshCartCount]);
 
+  // 보던 중에 로그인이 끝나면 조용히 비회원으로 바꾸지 않고 알린다(gateway#445).
+  useEffect(() => {
+    const onEnded = () => {
+      setUser(null);
+      setLoginEnded(true);
+    };
+    window.addEventListener(LOGIN_ENDED_EVENT, onEnded);
+    return () => window.removeEventListener(LOGIN_ENDED_EVENT, onEnded);
+  }, []);
+
   // 장바구니 실시간 배지 동기화(posselect-shell#180): 커스텀 이벤트, 탭 복귀, 전역 API 를 모두 지원한다.
   useEffect(() => {
     const onCartChange = () => {
@@ -276,7 +288,11 @@ export function Header({ searchHref, categoriesApiBase, authApiBase, cartApiBase
       });
     };
     refresh();
-    const timer = window.setInterval(refresh, UNREAD_POLL_INTERVAL_MS);
+    // 주기 조회는 고객이 쓴 것이 아니므로 로그인을 연장하지 않는다(gateway#445). 다음에 쓸 때 다시 조회한다.
+    const poll = () => {
+      if (!needsRefresh()) refresh();
+    };
+    const timer = window.setInterval(poll, UNREAD_POLL_INTERVAL_MS);
     document.addEventListener('visibilitychange', refresh);
     return () => {
       cancelled = true;
@@ -505,6 +521,11 @@ export function Header({ searchHref, categoriesApiBase, authApiBase, cartApiBase
 
   return (
     <header className="site-header">
+      {loginEnded && !loggedIn && (
+        <p className="site-header-login-ended" role="status">
+          로그인이 해제되었습니다. <a href={loginUrl()}>다시 로그인</a>
+        </p>
+      )}
       <div className="site-header-utility">
         {loggedIn ? (
           <>

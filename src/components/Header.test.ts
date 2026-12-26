@@ -2,6 +2,7 @@ import { act, createElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Header } from './Header';
+import { LOGIN_ENDED_EVENT } from '../lib/loginSession';
 import { RECENTLY_VIEWED_COOKIE_NAME, RECENTLY_VIEWED_STORAGE_KEY } from '../lib/recentlyViewed';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -41,6 +42,23 @@ describe('Header interactive UX (posselect-shell#180)', () => {
     vi.unstubAllGlobals();
     vi.useRealTimers();
     delete window.posselect;
+  });
+
+  it('보던 중에 로그인이 끝나면 비회원 표시로 바꾸고 다시 로그인할 링크를 보여 준다(gateway#445)', async () => {
+    vi.stubGlobal('fetch', vi.fn(async (url: string) => {
+      if (url.includes('/api/auth/me')) return { ok: true, json: async () => ({ email: 'user@example.com' }) };
+      return { ok: true, json: async () => [] };
+    }));
+    act(() => root.render(createElement(Header, BASE_PROPS)));
+    await flushPromises();
+    expect(shadow.querySelector('[role=status]')).toBeNull();
+
+    act(() => { window.dispatchEvent(new Event(LOGIN_ENDED_EVENT)); });
+
+    expect(shadow.textContent).not.toContain('로그아웃');
+    const notice = shadow.querySelector('[role=status]');
+    expect(notice?.textContent).toContain('로그인이 해제되었습니다.');
+    expect(notice?.querySelector('a')?.href).toContain('https://customer.posselect.com/login?redirect_uri=');
   });
 
   it('이메일만 있는 로그인 사용자도 로그아웃 UI 와 주문조회 마이페이지 링크를 표시한다', async () => {

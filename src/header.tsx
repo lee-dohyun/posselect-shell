@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { Header } from './components/Header';
 import { SkipLink } from './components/SkipLink';
 import { SHELL_CSS } from './styles';
+import { installLoginSession } from './lib/loginSession';
 import {
   addRecentlyViewed,
   getRecentlyViewed,
@@ -28,6 +29,9 @@ declare global {
     };
   }
 }
+
+// 호스트 앱의 첫 API 요청보다 먼저 실행돼야 한다 — 호스트는 이 스크립트를 beforeInteractive 로 읽는다.
+installLoginSession();
 
 window.posselect = window.posselect ?? {};
 window.posselect.recentlyViewed = { add: addRecentlyViewed, get: getRecentlyViewed, clear: clearRecentlyViewed };
