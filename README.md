@@ -49,6 +49,13 @@ Footer를 **독립 배포되는 런타임 마이크로프론트엔드**로 서�
 버전을 받는다. Module Federation을 쓰지 않은 이유: Next.js 15 App Router(RSC)와 궁합이 나빠서
 프레임워크에 완전히 무관한(호스트가 React든 뭐든 상관없는) 스크립트 태그 방식을 택했다.
 
+## 로그인 유지
+
+`header.js` 는 헤더를 그리는 것 말고도 `www`·`product`·`customer` 호스트에서 `window.fetch` 를 감싸, API 요청
+전에 만료된 로그인을 갱신한다(`src/lib/loginSession.ts`, gateway#445). 그래서 호스트 앱은 이 스크립트를
+`beforeInteractive` 로 읽어야 하고, 갱신 코드를 따로 두지 않는다. 로그인이 끝나면 `posselect:login-ended`
+이벤트가 난다.
+
 ## 버전 관리
 
 URL 경로에 메이저 버전을 박는다: `/v1/header.js`. `v1` 안에서의 무중단 개선(스타일 조정, 버그
