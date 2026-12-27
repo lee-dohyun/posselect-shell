@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { LOGIN_ENDED_EVENT, installLoginSession, isLoginEnded } from './loginSession';
+import { LOGIN_ENDED_EVENT, headerLoginUrl, installLoginSession, isLoginEnded } from './loginSession';
 
 // 5분을 기다리는 대신 LOGIN_FRESH 쿠키를 지워 "액세스 토큰이 만료된 브라우저"를 만든다. 실제 브라우저에서도
 // 만료는 이 쿠키가 사라지는 것으로만 드러난다.
@@ -175,5 +175,34 @@ describe('로그인 유지(gateway#445)', () => {
     await fetch('/api/cart');
 
     expect(count('/api/auth/refresh')).toBe(0);
+  });
+
+  describe('headerLoginUrl(posselect-shell#175)', () => {
+    it('상품 상세 등 일반 화면에서는 현재 주소를 redirect_uri 로 붙인다', () => {
+      jsdom.reconfigure({ url: 'https://product.posselect.com/products/42?tab=review' });
+
+      expect(headerLoginUrl()).toBe(
+        'https://customer.posselect.com/login?redirect_uri=https%3A%2F%2Fproduct.posselect.com%2Fproducts%2F42%3Ftab%3Dreview',
+      );
+    });
+
+    it('로그인·회원가입 화면에서는 redirect_uri 루프를 피하려고 기본 로그인 주소를 돌려준다', () => {
+      jsdom.reconfigure({ url: 'https://customer.posselect.com/login' });
+      expect(headerLoginUrl()).toBe('https://customer.posselect.com/login');
+
+      jsdom.reconfigure({ url: 'https://customer.posselect.com/login/' });
+      expect(headerLoginUrl()).toBe('https://customer.posselect.com/login');
+
+      jsdom.reconfigure({ url: 'https://customer.posselect.com/signup?redirect_uri=%2Fmypage' });
+      expect(headerLoginUrl()).toBe('https://customer.posselect.com/login');
+    });
+
+    it('customer 호스트여도 /login·/signup 이 아닌 화면에서는 redirect_uri 를 붙인다', () => {
+      jsdom.reconfigure({ url: 'https://customer.posselect.com/inquiries' });
+
+      expect(headerLoginUrl()).toBe(
+        'https://customer.posselect.com/login?redirect_uri=https%3A%2F%2Fcustomer.posselect.com%2Finquiries',
+      );
+    });
   });
 });

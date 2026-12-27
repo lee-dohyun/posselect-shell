@@ -39,7 +39,7 @@ import {
   isCategoryActive,
   readInitialSearchQuery,
 } from '../lib/navigation';
-import { LOGIN_ENDED_EVENT, isLoginEnded, loginUrl, needsRefresh } from '../lib/loginSession';
+import { LOGIN_ENDED_EVENT, headerLoginUrl, isLoginEnded, loginUrl, needsRefresh } from '../lib/loginSession';
 import { useModalFocus } from '../lib/useModalFocus';
 
 interface HeaderCategory {
@@ -107,8 +107,10 @@ function sameIdOrder(a: ReadonlyArray<number>, b: ReadonlyArray<number>): boolea
  * 빌드 타임 결합이 전혀 없어야 스크립트 태그 하나로 완결되는 배포가 된다.
  *
  * @author leedohyun
- * @since 2026-12-25
+ * @since 2026-12-27
  * @see {@link https://github.com/lee-dohyun/posselect-shell/issues/164}
+ * @see {@link https://github.com/lee-dohyun/posselect-shell/issues/175}
+ * @see {@link https://github.com/lee-dohyun/posselect-shell/issues/177}
  * @see {@link https://github.com/lee-dohyun/posselect-shell/issues/180}
  */
 export function Header({ searchHref, categoriesApiBase, authApiBase, cartApiBase }: HeaderProps) {
@@ -372,7 +374,7 @@ export function Header({ searchHref, categoriesApiBase, authApiBase, cartApiBase
 
   const toggleNotifyPanel = () => {
     if (!loggedIn) {
-      window.location.href = 'https://customer.posselect.com/login';
+      window.location.href = headerLoginUrl();
       return;
     }
     const opening = !notifyPanelOpen;
@@ -544,7 +546,7 @@ export function Header({ searchHref, categoriesApiBase, authApiBase, cartApiBase
           </>
         ) : (
           <>
-            <a href="https://customer.posselect.com/login">로그인</a>
+            <a href={headerLoginUrl()}>로그인</a>
             <a href="https://customer.posselect.com/signup">회원가입</a>
           </>
         )}
@@ -812,18 +814,20 @@ export function Header({ searchHref, categoriesApiBase, authApiBase, cartApiBase
               aria-expanded={notifyPanelOpen}
               onClick={toggleNotifyPanel}
             >
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"></path>
-                <path d="M13.7 21a2 2 0 0 1-3.4 0"></path>
-              </svg>
+              <span className="site-header-action-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                  <path d="M13.7 21a2 2 0 0 1-3.4 0"></path>
+                </svg>
+                {unreadCount > 0 && (
+                  <>
+                    <span className="sr-only">안 읽은 알림</span>
+                    <span className="site-header-action-badge">{badgeLabel(unreadCount)}</span>
+                    <span className="sr-only">개</span>
+                  </>
+                )}
+              </span>
               <span className="label">알림</span>
-              {unreadCount > 0 && (
-                <>
-                  <span className="sr-only">안 읽은 알림</span>
-                  <span className="site-header-action-badge">{badgeLabel(unreadCount)}</span>
-                  <span className="sr-only">개</span>
-                </>
-              )}
             </button>
             {notifyPanelOpen && (
               <>
@@ -910,19 +914,21 @@ export function Header({ searchHref, categoriesApiBase, authApiBase, cartApiBase
             <span className="label">마이페이지</span>
           </a>
           <a className="site-header-action" href="https://product.posselect.com/cart">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-              <circle cx="9" cy="21" r="1"></circle>
-              <circle cx="20" cy="21" r="1"></circle>
-              <path d="M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6"></path>
-            </svg>
+            <span className="site-header-action-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+                <circle cx="9" cy="21" r="1"></circle>
+                <circle cx="20" cy="21" r="1"></circle>
+                <path d="M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6"></path>
+              </svg>
+              {cartCount > 0 && (
+                <>
+                  <span className="sr-only">담은 수량</span>
+                  <span className="site-header-action-badge">{badgeLabel(cartCount)}</span>
+                  <span className="sr-only">개</span>
+                </>
+              )}
+            </span>
             <span className="label">장바구니</span>
-            {cartCount > 0 && (
-              <>
-                <span className="sr-only">담은 수량</span>
-                <span className="site-header-action-badge">{badgeLabel(cartCount)}</span>
-                <span className="sr-only">개</span>
-              </>
-            )}
           </a>
         </div>
       </div>

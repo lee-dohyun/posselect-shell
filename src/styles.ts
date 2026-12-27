@@ -37,10 +37,15 @@ a { text-decoration: none; }
 .site-header-utility {
   position: relative;
   display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center;
-  gap: var(--space-2) var(--space-6);
-  padding: var(--space-2) var(--space-6);
+  gap: var(--space-1) var(--space-6);
+  padding: var(--space-1) var(--space-6);
   font-size: 12px; color: var(--color-neutral-700);
   border-bottom: 1px solid var(--color-divider);
+}
+.site-header-utility a,
+.site-header-utility button.link {
+  display: inline-flex; align-items: center; min-height: 24px;
+  white-space: nowrap; word-break: keep-all;
 }
 .site-header-utility a { color: inherit; text-decoration: none; }
 .site-header-utility a:hover { color: var(--color-accent); }
@@ -96,7 +101,7 @@ a { text-decoration: none; }
 .site-header-category-toggle:hover, .site-header-category-toggle[aria-expanded='true'] {
   border-color: var(--color-accent); color: var(--color-accent);
 }
-.site-header-logo-link { display: flex; flex-shrink: 0; align-items: center; }
+.site-header-logo-link { display: flex; flex-shrink: 0; align-items: center; min-height: 24px; }
 .site-header-logo { height: 26px; width: auto; display: block; }
 /* min-width: 0 overrides the flex item default (min-width: auto), which would
    otherwise size this to its content's min-content width and force the row to
@@ -104,7 +109,7 @@ a { text-decoration: none; }
    off-screen on narrow viewports. */
 .site-header-search { position: relative; flex: 1; min-width: 0; max-width: 520px; }
 .site-header-search-box {
-  display: flex; align-items: center; height: 44px; min-width: 0;
+  display: flex; align-items: center; height: 52px; min-width: 0;
   border: 1.5px solid var(--color-accent); border-radius: var(--radius-sm);
 }
 .site-header-search-box input {
@@ -120,7 +125,7 @@ a { text-decoration: none; }
 }
 .site-header-search-clear:hover { color: var(--color-accent); }
 .site-header-search-submit {
-  border: none; height: 100%; width: 48px; flex-shrink: 0; cursor: pointer;
+  border: none; height: 100%; width: 48px; min-width: 48px; min-height: 48px; flex-shrink: 0; cursor: pointer;
   background: var(--color-accent); color: var(--color-bg);
   border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
   display: flex; align-items: center; justify-content: center;
@@ -183,19 +188,27 @@ a { text-decoration: none; }
 
 .site-header-actions { display: flex; flex-shrink: 0; gap: 4px; margin-left: auto; }
 .site-header-action {
-  position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px;
+  position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
   width: 56px; height: 52px; border: none; background: none; cursor: pointer;
   font-size: 10px; color: var(--color-neutral-700); text-decoration: none; font-family: inherit;
 }
 .site-header-action:hover, .site-header-action:focus-visible { color: var(--color-accent); }
 .site-header-action svg { display: block; }
+.site-header-action-icon {
+  position: relative; display: inline-flex; align-items: center; justify-content: center;
+  width: 20px; height: 20px; flex-shrink: 0;
+}
 .site-header-action:disabled { cursor: default; opacity: 0.45; }
 .site-header-action:disabled:hover { color: var(--color-neutral-700); }
+/* 배지가 아이콘 중심을 가리지 않도록 아이콘 상자 우상단 바깥으로 빼 둔다(posselect-shell#177). */
 .site-header-action-badge {
-  display: inline-flex; align-items: center; font-size: 10px; letter-spacing: 0.02em;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 10px; font-weight: 600; line-height: 1; letter-spacing: 0.01em;
   background: var(--color-accent-100); color: var(--color-accent-800);
-  position: absolute; top: 0; right: 8px; padding: 0 4px;
-  min-width: 16px; height: 16px; line-height: 16px; text-align: center; border-radius: 8px;
+  border: 1px solid var(--color-bg);
+  position: absolute; top: -8px; left: calc(100% - 5px); padding: 0 4px;
+  min-width: 16px; height: 16px; text-align: center; border-radius: 999px;
+  white-space: nowrap; pointer-events: none;
 }
 
 /* 알림 패널(posselect-shell#79). 최근 본 상품 패널과 같은 모양이지만 액션 버튼 아래에 붙는다.
@@ -273,7 +286,8 @@ a { text-decoration: none; }
   border-top: 1px solid var(--color-divider); overflow-x: auto;
 }
 .site-header-categories a {
-  white-space: nowrap; color: var(--color-neutral-700); text-decoration: none;
+  display: inline-flex; align-items: center; min-height: 24px;
+  white-space: nowrap; word-break: keep-all; color: var(--color-neutral-700); text-decoration: none;
   padding: var(--space-3) 0; border-bottom: 2px solid transparent; margin-bottom: -1px;
 }
 .site-header-categories a:hover { color: var(--color-accent-900); }
@@ -300,7 +314,8 @@ a { text-decoration: none; }
   font-family: var(--font-heading); font-weight: var(--font-heading-weight); font-size: 15px;
 }
 .site-header-category-panel-head button {
-  border: none; background: none; cursor: pointer; color: var(--color-neutral-700); display: flex;
+  border: none; background: none; cursor: pointer; color: var(--color-neutral-700);
+  display: flex; align-items: center; justify-content: center; min-width: 24px; min-height: 24px;
 }
 .site-header-category-panel-list { list-style: none; margin: 0; padding: var(--space-2) 0; }
 .site-header-category-panel-list li.empty {
@@ -319,7 +334,7 @@ a { text-decoration: none; }
 .site-header-category-panel-children a:hover { background: var(--color-neutral-100); color: var(--color-accent); }
 
 @media (max-width: 768px) {
-  .site-header-utility { gap: var(--space-2) var(--space-4); padding: var(--space-2) var(--space-4); font-size: 11px; }
+  .site-header-utility { gap: var(--space-1) var(--space-4); padding: var(--space-1) var(--space-4); font-size: 11px; }
   /* 최근 본 상품 패널도 알림 패널과 동일하게 헤더 줄 좌우에 맞춘다(320~375px 오버플로우 방지). */
   .site-header-recent { position: static; }
   .site-header-recent-panel { left: var(--space-4); right: var(--space-4); width: auto; top: 100%; max-width: calc(100vw - var(--space-8)); }
@@ -328,7 +343,8 @@ a { text-decoration: none; }
   .site-header-action span.label {
     position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
   }
-  .site-header-action { width: 40px; }
+  .site-header-action { width: 48px; min-width: 48px; height: 48px; min-height: 48px; }
+  .site-header-action-badge { top: -10px; }
   /* 패널을 버튼이 아니라 헤더 줄 전체에 맞춘다 — 버튼 기준 320px 은 375px 화면에서 왼쪽으로 넘친다. */
   .site-header-main { position: relative; }
   .site-header-notify { position: static; }
@@ -356,10 +372,11 @@ a { text-decoration: none; }
   .site-header-utility { flex-wrap: nowrap; white-space: nowrap; column-gap: var(--space-3); }
   .site-header-utility > span:first-child + a { display: none; }
   .site-header-utility > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-  .site-header-main { flex-wrap: wrap; row-gap: var(--space-3); }
+  .site-header-main { flex-wrap: wrap; row-gap: var(--space-3); column-gap: 6px; padding: var(--space-2) 8px; }
+  .site-header-actions { gap: 0; }
   .site-header-search { order: 3; flex-basis: 100%; max-width: none; }
-  /* 로고를 조금 줄여 첫 줄에 여유를 준다(액션 아이콘은 이미 40px이라 터치 타깃상 더 줄이지 않음). */
-  .site-header-logo { height: 22px; }
+  /* 360px 에서도 토글(40) + 로고(94) + 액션 4개(192) 가 한 줄에 들어가도록 로고를 맞춘다. */
+  .site-header-logo { height: 20px; }
 }
 
 .site-footer { border-top: 1px solid var(--color-divider); background: var(--color-bg); font-size: 13px; }
@@ -380,8 +397,11 @@ a { text-decoration: none; }
   font-size: 20px; color: var(--color-accent-900);
 }
 .site-footer-cs-hours { font-size: 12px; color: var(--color-neutral-700); margin-top: 4px; }
-.site-footer-links-group { display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
-.site-footer-links-group a { color: var(--color-neutral-700); text-decoration: none; }
+.site-footer-links-group { display: flex; flex-direction: column; gap: 2px; font-size: 13px; }
+.site-footer-links-group a {
+  display: inline-flex; align-items: center; align-self: flex-start; min-width: 24px; min-height: 24px;
+  color: var(--color-neutral-700); text-decoration: none;
+}
 .site-footer-links-group a:hover { color: var(--color-accent); }
 .site-footer-links-group a.strong { color: var(--color-text); font-weight: 600; }
 .site-footer-bottom {

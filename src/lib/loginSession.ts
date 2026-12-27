@@ -17,6 +17,8 @@ const SHOP_HOSTS = ['www.posselect.com', 'product.posselect.com', 'customer.poss
 const CUSTOMER_HOST = 'customer.posselect.com';
 /** customer 호스트에서 셸을 쓰는 화면 중 로그인 없이 여는 것. */
 const CUSTOMER_PUBLIC_PATHS = ['/verify'];
+/** 로그인·회원가입 화면 자체에서는 redirect_uri 로 자기 자신을 넘겨 생기는 루프를 막는다. */
+const AUTH_ENTRY_PATHS = ['/login', '/signup'];
 const REFRESH_PATH = '/api/auth/refresh';
 const LOGOUT_PATH = '/api/auth/logout';
 /** 갱신이 응답하지 않아도 상품 조회까지 멈추지 않게 한다. */
@@ -47,6 +49,27 @@ export function isLoginEnded(): boolean {
 
 export function loginUrl(): string {
   return `https://${CUSTOMER_HOST}/login?redirect_uri=${encodeURIComponent(window.location.href)}`;
+}
+
+/**
+ * 헤더 「로그인」 링크와 비로그인 알림 버튼이 쓰는 로그인 주소를 반환한다.
+ *
+ * 상품 상세 등 일반 화면에서 로그인했을 때 보던 화면으로 돌아오게 `redirect_uri` 를 붙인다.
+ * 다만 `/login`·`/signup` 화면에서는 자기 자신을 가리키는 리다이렉트 루프를 피하려고 기본 로그인 주소를 돌려준다.
+ *
+ * @author leedohyun
+ * @since 2026-12-27
+ * @see {@link https://github.com/lee-dohyun/posselect-shell/issues/175}
+ */
+export function headerLoginUrl(): string {
+  const loginBase = `https://${CUSTOMER_HOST}/login`;
+  if (typeof window === 'undefined') return loginBase;
+  const { hostname, pathname } = window.location;
+  const normalizedPath = pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname;
+  if (hostname === CUSTOMER_HOST && AUTH_ENTRY_PATHS.includes(normalizedPath)) {
+    return loginBase;
+  }
+  return loginUrl();
 }
 
 function endLogin(navigate: (url: string) => void): void {

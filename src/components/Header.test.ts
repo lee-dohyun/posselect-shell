@@ -4,6 +4,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Header } from './Header';
 import { LOGIN_ENDED_EVENT } from '../lib/loginSession';
 import { RECENTLY_VIEWED_COOKIE_NAME, RECENTLY_VIEWED_STORAGE_KEY } from '../lib/recentlyViewed';
+import { SHELL_CSS } from '../styles';
+
+declare const jsdom: { reconfigure(options: { url: string }): void };
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -304,5 +307,76 @@ describe('Header interactive UX (posselect-shell#180)', () => {
     const clearBtn = shadow.querySelector<HTMLButtonElement>('.site-header-search-clear');
     act(() => clearBtn?.click());
     expect(input?.value).toBe('');
+  });
+
+  it('헤더 로그인 링크는 현재 화면을 redirect_uri 로 담고 /login·/signup 에서는 루프를 피한다(posselect-shell#175)', async () => {
+    vi.stubGlobal('fetch', vi.fn(async (url: string) => {
+      if (url.includes('/api/categories')) return { ok: true, json: async () => [] };
+      if (url.includes('/api/auth/me')) return { ok: false, status: 401 };
+      if (url.includes('/api/cart')) return { ok: true, json: async () => ({ items: [] }) };
+      return { ok: false, status: 404 };
+    }));
+
+    const prevUrl = window.location.href;
+    try {
+      jsdom.reconfigure({ url: 'https://product.posselect.com/products/123?view=detail' });
+      act(() => root.render(createElement(Header, BASE_PROPS)));
+      await flushPromises();
+
+      const getLoginHref = () =>
+        Array.from(shadow.querySelectorAll('a')).find((a) => a.textContent === '로그인')?.getAttribute('href');
+
+      expect(getLoginHref()).toBe(
+        'https://customer.posselect.com/login?redirect_uri=https%3A%2F%2Fproduct.posselect.com%2Fproducts%2F123%3Fview%3Ddetail',
+      );
+
+      act(() => root.unmount());
+      root = createRoot(shadow.appendChild(document.createElement('div')));
+      jsdom.reconfigure({ url: 'https://customer.posselect.com/login' });
+      act(() => root.render(createElement(Header, BASE_PROPS)));
+      await flushPromises();
+
+      expect(getLoginHref()).toBe('https://customer.posselect.com/login');
+
+      act(() => root.unmount());
+      root = createRoot(shadow.appendChild(document.createElement('div')));
+      jsdom.reconfigure({ url: 'https://customer.posselect.com/signup' });
+      act(() => root.render(createElement(Header, BASE_PROPS)));
+      await flushPromises();
+
+      expect(getLoginHref()).toBe('https://customer.posselect.com/login');
+    } finally {
+      jsdom.reconfigure({ url: prevUrl });
+    }
+  });
+
+  it('알림·장바구니 배지는 아이콘 래퍼 안에 배치되고 모바일 터치 영역·줄바꿈 방어 규칙을 갖춘다(posselect-shell#177)', async () => {
+    vi.stubGlobal('fetch', vi.fn(async (url: string) => {
+      if (url.includes('/api/categories')) return { ok: true, json: async () => [] };
+      if (url.includes('/api/auth/me')) return { ok: true, json: async () => ({ name: '홍길동' }) };
+      if (url.includes('/api/cart')) return { ok: true, json: async () => ({ items: [{ quantity: 12 }] }) };
+      if (url.includes('/unread-count')) return { ok: true, json: async () => ({ unreadCount: 12 }) };
+      return { ok: false, status: 404 };
+    }));
+
+    act(() => root.render(createElement(Header, BASE_PROPS)));
+    await flushPromises();
+
+    const notifyBadge = Array.from(shadow.querySelectorAll('button'))
+      .find((b) => b.querySelector('.label')?.textContent === '알림')
+      ?.querySelector('.site-header-action-badge');
+    const cartBadge = Array.from(shadow.querySelectorAll('a'))
+      .find((a) => a.getAttribute('href')?.endsWith('/cart'))
+      ?.querySelector('.site-header-action-badge');
+
+    expect(notifyBadge?.parentElement?.className).toBe('site-header-action-icon');
+    expect(notifyBadge?.textContent).toBe('12');
+    expect(cartBadge?.parentElement?.className).toBe('site-header-action-icon');
+    expect(cartBadge?.textContent).toBe('12');
+
+    expect(SHELL_CSS).toContain('min-width: 48px; min-height: 48px;');
+    expect(SHELL_CSS).toContain('white-space: nowrap; word-break: keep-all;');
+    expect(SHELL_CSS).toContain('pointer-events: none;');
+    expect(SHELL_CSS).toContain('min-height: 24px;');
   });
 });
