@@ -59,6 +59,8 @@ describe('공통 셸 대표 호스트(www.posselect.com) 링크 계약', () => {
 
       expect(links.find((link) => link.text === '고객센터')?.href).toBe(`${CANONICAL_STORE_ORIGIN}/faq`);
       expect(links.find((link) => link.text === '주문조회')?.href).toBe('https://product.posselect.com/guest-order');
+      // 비로그인 「찜」은 로그인을 요구하지 않는 화면으로 간다(gateway#479).
+      expect(links.find((link) => link.text === '찜')?.href).toBe('https://product.posselect.com/wishlist');
 
       const allCat = Array.from(doc.querySelectorAll('nav.site-header-categories a')).find(
         (anchor) => anchor.textContent?.trim() === '전체카테고리',

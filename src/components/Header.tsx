@@ -67,6 +67,8 @@ const FAQ_URL = 'https://www.posselect.com/faq';
 const MYPAGE_URL = 'https://customer.posselect.com/mypage';
 const NOTIFICATIONS_URL = 'https://customer.posselect.com/mypage/notifications';
 const GUEST_ORDER_URL = 'https://product.posselect.com/guest-order';
+/** 비회원 찜 목록. 회원이 열면 product.front 가 마이페이지로 넘기므로 로그인 확인 전에 눌러도 된다(gateway#479). */
+const GUEST_WISHLIST_URL = 'https://product.posselect.com/wishlist';
 const CART_CHANGE_EVENT = 'posselect:cart-change';
 
 // cdn 버킷(프로덕션 브랜드 자산)의 파일을 image.posselect.com/cdn/<key> 짧은 경로로 참조한다 —
@@ -153,6 +155,7 @@ export function Header({ searchHref, categoriesApiBase, authApiBase, cartApiBase
   const loggedIn = checked && Boolean(user);
   const displayName = user?.name || user?.email || '회원';
   const orderLookupHref = loggedIn ? MYPAGE_URL : GUEST_ORDER_URL;
+  const wishlistHref = loggedIn ? `${MYPAGE_URL}#wishlist` : GUEST_WISHLIST_URL;
   const categoryPanelRef = useModalFocus(categoryMenuOpen, () => setCategoryMenuOpen(false));
   const recentPanelRef = useModalFocus(recentPanelOpen, () => setRecentPanelOpen(false));
   const notifyPanelRef = useModalFocus(notifyPanelOpen, () => setNotifyPanelOpen(false));
@@ -800,7 +803,7 @@ export function Header({ searchHref, categoriesApiBase, authApiBase, cartApiBase
         </div>
 
         <div className="site-header-actions">
-          <a className="site-header-action" href={`${MYPAGE_URL}#wishlist`} aria-label="찜">
+          <a className="site-header-action" href={wishlistHref} aria-label="찜">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
               <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"></path>
             </svg>
