@@ -80,6 +80,7 @@ describe('Header interactive UX (posselect-shell#180)', () => {
     expect(shadow.textContent).toContain('로그아웃');
     const orderLink = Array.from(shadow.querySelectorAll('a')).find((a) => a.textContent === '주문조회');
     expect(orderLink?.getAttribute('href')).toBe('https://customer.posselect.com/mypage');
+    expect(shadow.querySelector('a[aria-label="찜"]')?.getAttribute('href')).toBe('https://customer.posselect.com/mypage#wishlist');
     const cartLink = Array.from(shadow.querySelectorAll('a')).find((a) => a.getAttribute('href')?.endsWith('/cart'));
     expect(cartLink?.querySelector('.site-header-action-badge')?.textContent).toBe('99+');
   });
