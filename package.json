@@ -22,7 +22,7 @@
     "@chromatic-com/storybook": "^5.3.0",
     "@storybook/addon-a11y": "10.6.10",
     "@storybook/addon-docs": "10.6.10",
-    "@storybook/addon-mcp": "^0.7.0",
+    "@storybook/addon-mcp": "^11.1.0",
     "@storybook/addon-vitest": "10.6.10",
     "@storybook/react-vite": "10.6.10",
     "@storybook/test-runner": "^0.24.4",
